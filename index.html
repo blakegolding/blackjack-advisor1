@@ -65,6 +65,13 @@ button{cursor:pointer;border:0;border-radius:10px;min-height:44px}
 .lab b{font:700 19px 'Playfair Display',Georgia,serif;color:#fff}
 .cards{display:flex;min-height:88px;align-items:center;padding-top:5px}
 /* playing cards */
+/* Obsidian & Gold: keep original faces visible until the atlas loads. */
+.pc .pc-art{display:none}
+.obsidian-ready .pc[data-obsidian]{width:58px;height:87px;background:#080604;padding:0;overflow:hidden}
+.obsidian-ready .mini .pc[data-obsidian]{width:38px;height:57px}
+.obsidian-ready .pc[data-obsidian]::before,.obsidian-ready .pc[data-obsidian]::after,
+.obsidian-ready .pc[data-obsidian] .ix,.obsidian-ready .pc[data-obsidian] .pip{display:none}
+.obsidian-ready .pc[data-obsidian] .pc-art{display:block;position:absolute;inset:0;height:100%;width:100%;border-radius:inherit;pointer-events:none;background-image:url('obsidian-deck.webp');background-repeat:no-repeat;background-size:1300% 500%;background-position:var(--art-x) var(--art-y);}
 .pc{width:58px;height:82px;border-radius:7px;background:linear-gradient(155deg,#ffffff 0%,#fbf8f1 60%,#efe9dc 100%);color:#16161a;position:relative;flex:none;
   box-shadow:0 0 0 1px rgba(0,0,0,.18),0 8px 16px rgba(0,0,0,.38),0 2px 3px rgba(0,0,0,.3);animation:deal .32s cubic-bezier(.2,.8,.2,1) both}
 .pc+.pc{margin-inline-start:-22px}
@@ -519,14 +526,20 @@ function handNo() { return S.log.reduce((m, e) => Math.max(m, e.h), S.hand || 0)
 // keypad
 $('keys').innerHTML = RANKS.map(r => `<button type="button" data-r="${r}" class="${r === 1 || r === 10 ? '' : r % 2 ? '' : 'r'}" aria-label="${r===1?'Ace':r===10?'Ten, jack, queen or king':r}">${LBL(r)}<small></small></button>`).join('');
 
+// The shoe still tracks blackjack values; suit and court rank are illustrative.
+const ART_RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const cardArt = (column, row) => '<span class="pc-art" aria-hidden="true" style="--art-x:'+(column/12*100)+'%;--art-y:'+(row/4*100)+'%"></span>';
+const deckAtlas = new Image();
+deckAtlas.onload = () => document.documentElement.classList.add('obsidian-ready');
+deckAtlas.src = 'obsidian-deck.webp';
 function cardFace(r, seed) {
   const h = Math.imul(seed + 1, 2654435761) >>> 0, su = SUITS[h % 4], red = su === '♥' || su === '♦';
   const lab = r === 1 ? 'A' : r === 10 ? ['10', 'J', 'Q', 'K'][(h >>> 3) % 4] : String(r), face = /[JQK]/.test(lab);
   const name = { A: 'Ace', J: 'Jack', Q: 'Queen', K: 'King' }[lab] || lab;
-  return `<div class="pc${red ? ' red' : ''}${face ? ' face' : ''}${r === 1 ? ' ace' : ''}" role="img" aria-label="${name} of ${{ '♠': 'spades', '♥': 'hearts', '♦': 'diamonds', '♣': 'clubs' }[su]}"><div class="ix"><b>${lab}</b><i>${su}</i></div><div class="pip">${face ? `${lab}<span>${su}</span>` : su}</div><div class="ix br"><b>${lab}</b><i>${su}</i></div></div>`;
+  return `<div class="pc${red ? ' red' : ''}${face ? ' face' : ''}${r === 1 ? ' ace' : ''}" data-obsidian role="img" aria-label="${name} of ${{ '♠': 'spades', '♥': 'hearts', '♦': 'diamonds', '♣': 'clubs' }[su]}"><div class="ix"><b>${lab}</b><i>${su}</i></div><div class="pip">${face ? `${lab}<span>${su}</span>` : su}</div><div class="ix br"><b>${lab}</b><i>${su}</i></div>${cardArt(ART_RANKS.indexOf(lab), SUITS.indexOf(su))}</div>`;
 }
 window.cardFace = cardFace;
-window.cardBack = () => '<div class="pc back" role="img" aria-label="Face-down card"></div>';
+window.cardBack = () => '<div class="pc back" data-obsidian role="img" aria-label="Face-down card">' + cardArt(2,4) + '</div>';
 const handE = t => S.log.map((e, i) => ({ ...e, i })).filter(e => e.t === t && e.h === handNo());
 
 function add(r) {
