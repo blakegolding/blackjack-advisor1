@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Blackjack odds advisor</title>
-<meta name="claude:search" content="A compact, phone-sized blackjack card-counting and odds advisor. Tap in each card as it is dealt and it keeps the Hi-Lo running and true count, works out the exact odds of every play for the cards left in the shoe, and tells you whether to hit, stand, double, split or surrender and how much to bet. Looks like a green felt casino table with playing cards, a keypad and bar charts of dealer outcomes. Bets are shown in pounds.">
+<meta name="claude:search" content="A compact, phone-sized blackjack card-counting and odds advisor. Tap in each card as it is dealt and it keeps the Hi-Lo running and true count, works out the exact odds of every play for the cards left in the shoe, and tells you whether to hit, stand, double, split or surrender and how much to bet. Looks like a green felt casino table with playing cards, a keypad and bar charts of dealer outcomes. Bets are shown in pounds. A practice mode deals hands, grades each play and bet, and quizzes your running count.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b4a31">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -73,6 +73,35 @@ button{cursor:pointer;border:0;border-radius:10px;min-height:44px}
 .acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .acts button{background:rgba(255,255,255,.14);color:var(--ivory);font-weight:600;font-size:15px}
 .acts button.hot{background:var(--red)}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(0,0,0,.25);padding:4px;border-radius:12px}
+.mode button{background:transparent;color:var(--ivory);font-weight:700;font-size:15px;min-height:40px}
+.mode button[aria-pressed=true]{background:var(--ivory);color:#123}
+.view{display:flex;flex-direction:column;gap:8px;flex:1}
+[hidden]{display:none!important}
+.pbar{grid-template-columns:repeat(4,minmax(0,1fr))}
+.others{display:flex;gap:16px;padding-top:4px}
+.mini{display:flex;align-items:center;gap:0}
+.mini .pc{width:34px;height:48px;font-size:15px}
+.mini .pc i{font-size:15px}
+.mini .pc+.pc{margin-inline-start:-12px}
+.mini small{margin-inline-start:6px;font-size:13px;opacity:.85}
+.hand{display:flex;align-items:center;padding:2px;border-radius:9px}
+.hand+.hand{margin-inline-start:10px}
+.hand.cur{outline:2px solid #ffd34d}
+.acts5{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.acts5 button{grid-column:span 2}.acts5 #aP,.acts5 #aR{grid-column:span 3}
+.acts5 button{background:var(--ivory);color:#16181a;font-weight:700;font-size:17px;min-height:52px;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.acts5 button:disabled{opacity:.3;cursor:default}
+.betrow{display:grid;grid-template-columns:52px minmax(0,1fr) 52px minmax(0,1.2fr);gap:6px;align-items:center}
+.betrow span{text-align:center;font-weight:700}
+.betrow button{background:rgba(255,255,255,.14);color:var(--ivory);font:800 22px Archivo,sans-serif;min-height:52px}
+.betrow button:disabled{opacity:.35}
+.betrow #deal,.quiz .hot{background:var(--red);font-size:18px}
+.quiz{display:grid;gap:6px}
+.quiz label{font-weight:600}
+.quiz div{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:6px}
+.quiz input{min-height:50px;border-radius:10px;border:0;padding:0 12px;background:var(--ivory);color:#16181a;font-size:20px}
+.quiz button{color:#fff;font-weight:700}
+.ghostbtn{background:transparent;color:var(--ivory);opacity:.7;font-size:14px;min-height:40px}
 .more{max-width:1240px;margin:0 auto;padding:8px max(4vw,12px) 32px}
 details{border-bottom:1px solid var(--line)}
 summary{cursor:pointer;font:700 18px Archivo,sans-serif;padding:14px 0;min-height:44px}
@@ -112,8 +141,9 @@ tr.on td{background:color-mix(in srgb,var(--red) 14%,transparent)}
 </head>
 <body>
 <section id="table">
+  <div class="mode" role="group" aria-label="Mode"><button id="mA" aria-pressed="true">Advisor</button><button id="mP" aria-pressed="false">Practice</button></div>
+  <div id="advView" class="view">
   <div class="bar">
-    <h1>BJ advisor</h1>
     <div class="st"><small>RC</small><b id="rc">0</b></div>
     <div class="st"><small>TC</small><b id="tc">0.0</b></div>
     <div class="st"><small>Decks</small><b id="dl">6.0</b></div>
@@ -135,6 +165,39 @@ tr.on td{background:color-mix(in srgb,var(--red) 14%,transparent)}
     </div>
     <div class="keys" id="keys"></div>
     <div class="acts"><button id="undo">Undo</button><button id="next" class="hot">Next hand</button><button id="shuffle">New shoe</button></div>
+  </div>
+  </div>
+  <div id="prView" class="view" hidden>
+    <div class="bar pbar">
+      <div class="st"><small>Hands</small><b id="pHands">0</b></div>
+      <div class="st"><small>Plays</small><b id="pAcc">—</b></div>
+      <div class="st"><small>Count</small><b id="pCnt">—</b></div>
+      <div class="st bet"><small>Bank</small><b id="pBank">£0</b></div>
+    </div>
+    <div class="seat"><div class="lab">Other players</div><div class="others" id="prOthers"></div></div>
+    <div class="hands">
+      <div class="seat"><div class="lab">Dealer <b id="prDT"></b></div><div class="cards" id="prD"></div></div>
+      <div class="seat"><div class="lab">You <b id="prPT"></b></div><div class="cards" id="prP"></div></div>
+    </div>
+    <div class="adv" aria-live="polite">
+      <div class="play" id="prHead">Practice dealer</div>
+      <div class="why" id="prMsg"></div>
+      <div class="why small" id="prBet"></div>
+    </div>
+    <div class="pad">
+      <div class="acts5" id="prActs" hidden>
+        <button id="aH">Hit</button><button id="aS">Stand</button><button id="aD">Double</button><button id="aP">Split</button><button id="aR">Surrender</button>
+      </div>
+      <div class="betrow" id="prBetRow">
+        <button id="uMinus" aria-label="Bet one unit less">−</button><span id="uN">1 unit</span><button id="uPlus" aria-label="Bet one unit more">+</button>
+        <button id="deal" class="hot">Deal</button>
+      </div>
+      <div class="quiz" id="prQuiz" hidden>
+        <label for="qIn">What’s the running count?</label>
+        <div><input id="qIn" type="number" inputmode="numeric" placeholder="e.g. 3 or -2"><button id="qGo" class="hot">Check</button></div>
+      </div>
+      <button id="prReset" class="ghostbtn">Reset stats</button>
+    </div>
   </div>
 </section>
 <div class="more">
@@ -518,7 +581,7 @@ $('shuffle').addEventListener('click', () => { if ($('shuffle').dataset.sure) { 
 $('rules').addEventListener('input', () => { try { localStorage.setItem('bj-rules', JSON.stringify(rules())); } catch (e) {} render(); });
 $('rules').addEventListener('submit', e => e.preventDefault());
 addEventListener('keydown', e => {
-  if (e.target.closest('input,select,textarea')) return;
+  if ($('advView').hidden || e.target.closest('input,select,textarea')) return;
   const k = e.key.toLowerCase();
   const map = { a: 1, 1: 1, 0: 10, t: 10, j: 10, q: 10, k: 10 };
   if (map[k] || /^[2-9]$/.test(k)) { add(map[k] || +k); e.preventDefault(); }
@@ -535,6 +598,234 @@ const sample = { log: [5,3,2,6,4,10,2,6,9,4,3,5,1,7,6,2,8,5,4,3,10,6].map(r => (
 const start = d => { const v = d && d.log ? d : sample; S.log = v.log; S.target = v.target || 'd'; S.hand = v.hand || 0; render(); };
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);
 }
+</script>
+<script>
+// ===== Practice dealer =====
+{
+const $ = id => document.getElementById(id);
+const HILO = r => r >= 2 && r <= 6 ? 1 : r === 1 || r === 10 ? -1 : 0;
+const LBL = r => r === 1 ? 'A' : String(r);
+const SUITS = ['♠','♥','♦','♣'];
+const NAME = { H: 'Hit', S: 'Stand', D: 'Double', P: 'Split', R: 'Surrender' };
+const QUIZ_EVERY = 5;
+
+const R = () => ({ decks: +$('decks').value, payout: +$('payout').value, h17: $('h17').checked, das: $('das').checked,
+  surrender: $('surr').checked, peek: $('peek').checked, tmin: Math.max(1, +$('tmin').value || 1),
+  roll: Math.max(0, +$('roll').value || 0), spread: Math.max(1, +$('spread').value || 1) });
+
+const fresh = () => ({ shoe: [], rc: 0, hands: 0, good: 0, dec: 0, cc: 0, ccOk: 0, bank: R().roll, units: 1,
+  phase: 'bet', g: null, head: 'Practice dealer', msg: 'Pick your bet, then tap Deal. Keep the count in your head — it will test you every 5 hands.', since: 0, quiz: false, betMsg: '' });
+let P = fresh();
+
+const tot = c => { let h = 0, a = false; for (const x of c) { h += x; if (x === 1) a = true; } return { t: Eng.eff(h, a), soft: a && h + 10 <= 21 }; };
+const left = () => P.shoe.length + (P.g && !P.g.holeShown ? 1 : 0);
+const tc = () => P.rc / Math.max(left() / 52, 0.25);
+const seen = r => { P.rc += HILO(r); return r; };
+const draw = () => P.shoe.pop();
+
+function newShoe() {
+  const d = R().decks, s = [];
+  for (let k = 0; k < d * 4; k++) for (let r = 1; r <= 13; r++) s.push(Math.min(r, 10));
+  for (let i = s.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [s[i], s[j]] = [s[j], s[i]]; }
+  P.shoe = s; P.rc = 0;
+}
+
+function recUnits() {
+  const r = R(), edge = -Eng.baseEdge(r) + 0.005 * tc();
+  return edge <= 0 ? 1 : Math.min(r.spread, Math.max(1, Math.floor(tc() - 1 + 1e-9)));
+}
+
+function deal() {
+  const r = R();
+  let shuffled = false;
+  if (P.shoe.length < r.decks * 52 * 0.25 || !P.shoe.length) { newShoe(); shuffled = true; }
+  // grade the bet against the count before any card shows
+  const want = recUnits();
+  P.betMsg = shuffled ? 'New shoe: the count starts again at 0.' :
+    P.units === want ? 'Bet ✓ right size for the count.' :
+    `Bet ✗ the count called for ${want} unit${want > 1 ? 's' : ''}; you bet ${P.units}.`;
+  P.shuf = shuffled;
+  const g = { others: [[], []], dealer: [], holeShown: false, hands: [], cur: 0 };
+  P.g = g;
+  for (let k = 0; k < 2; k++) { for (const o of g.others) o.push(seen(draw())); if (k === 0) g.dealer.push(seen(draw())); else g.dealer.push(draw()); }
+  g.hands.push({ cards: [seen(draw()), seen(draw())], bet: P.units, done: false });
+  const up = g.dealer[0], dTot = tot(g.dealer).t, you = tot(g.hands[0].cards).t;
+  const dealerBJ = dTot === 21;
+  if (dealerBJ && r.peek) { finish(you === 21 ? 'Both blackjack: push' : 'Dealer blackjack'); return; }
+  // other players act first (you are in the last seat)
+  for (const o of g.others) {
+    while (true) { const t = tot(o).t; if (t >= 17 || (t >= 12 && up >= 2 && up <= 6)) break; o.push(seen(draw())); }
+  }
+  if (you === 21) { finish('Blackjack!'); return; }
+  P.phase = 'play'; P.head = 'Your move'; P.msg = P.shuf ? 'Fresh shoe — count from 0.' : '';
+  render();
+}
+
+function legal() {
+  const r = R(), g = P.g, h = g.hands[g.cur], two = h.cards.length === 2;
+  const splitAces = h.fromSplit && h.cards[0] === 1;
+  return {
+    H: !splitAces, S: true,
+    D: two && !splitAces && (!h.fromSplit || r.das),
+    P: two && h.cards[0] === h.cards[1] && g.hands.length === 1,
+    R: two && r.surrender && g.hands.length === 1
+  };
+}
+
+function recommend() {
+  const r = R(), g = P.g, h = g.hands[g.cur], L = legal(), up = g.dealer[0];
+  const r2 = { ...r, surrender: L.R };
+  let cards = h.cards;
+  if (!L.P && cards.length === 2 && cards[0] === cards[1]) { const t = cards[0] * 2; cards = t <= 4 ? [2, 2] : t >= 12 ? [10, t - 10] : [t - 2, 2]; if (t <= 4) return { play: 'H', why: 'No re-splitting here, so hit 4.' }; }
+  let rec = Eng.counterPlay(cards, up, r2, tc());
+  if (rec.play === 'P' && !L.P) rec = { play: 'H', why: rec.why };
+  if (rec.play === 'D' && !L.D) { const b = Eng.basic(cards, up, r2); rec = { play: b === 'Ds' ? 'S' : 'H', why: 'You can’t double here, so ' + (b === 'Ds' ? 'stand' : 'hit') + '.' }; }
+  return rec;
+}
+
+function act(a) {
+  if (P.phase !== 'play') return;
+  const L = legal(); if (!L[a]) return;
+  const g = P.g, h = g.hands[g.cur], rec = recommend();
+  P.dec++;
+  const ok = rec.play === a;
+  if (ok) P.good++;
+  P.head = ok ? `✓ ${NAME[a]}` : `✗ ${NAME[rec.play]} was right`;
+  P.msg = ok ? rec.why + '.' : `You chose ${NAME[a]}. Right play: ${NAME[rec.play]} (${rec.why.replace(/^Basic strategy$/, 'basic strategy')}).`;
+  if (a === 'H') { h.cards.push(seen(draw())); const t = tot(h.cards).t; if (t >= 21) h.done = true; }
+  else if (a === 'S') h.done = true;
+  else if (a === 'D') { h.bet *= 2; h.cards.push(seen(draw())); h.done = true; }
+  else if (a === 'R') { h.surr = true; h.done = true; }
+  else if (a === 'P') {
+    const c = h.cards[0];
+    g.hands = [{ cards: [c, seen(draw())], bet: h.bet, fromSplit: true }, { cards: [c, seen(draw())], bet: h.bet, fromSplit: true }];
+    for (const x of g.hands) if (c === 1 || tot(x.cards).t === 21) x.done = true;
+  }
+  while (g.cur < g.hands.length && g.hands[g.cur].done) g.cur++;
+  if (g.cur >= g.hands.length) dealerTurn();
+  render();
+}
+
+function dealerTurn() {
+  const r = R(), g = P.g;
+  g.holeShown = true; seen(g.dealer[1]);
+  const live = g.hands.some(h => !h.surr && tot(h.cards).t <= 21);
+  if (live) while (true) {
+    const { t, soft } = tot(g.dealer);
+    if (t > 17 || (t === 17 && !(soft && r.h17))) break;
+    g.dealer.push(seen(draw()));
+  }
+  finish();
+}
+
+function finish(note) {
+  const r = R(), g = P.g;
+  if (!g.holeShown) { g.holeShown = true; seen(g.dealer[1]); }
+  const d = tot(g.dealer).t, dBJ = d === 21 && g.dealer.length === 2;
+  let net = 0;
+  const lines = g.hands.map((h, i) => {
+    const p = tot(h.cards).t, pBJ = p === 21 && h.cards.length === 2 && !h.fromSplit;
+    let v;
+    if (h.surr) v = -0.5 * h.bet;
+    else if (pBJ && !dBJ) v = r.payout * h.bet;
+    else if (dBJ && !pBJ) v = -h.bet;
+    else if (p > 21) v = -h.bet;
+    else if (d > 21 || p > d) v = h.bet;
+    else if (p < d) v = -h.bet;
+    else v = 0;
+    net += v; return v;
+  });
+  P.bank += net * r.tmin; P.hands++; P.since++;
+  const money = net === 0 ? 'Push.' : `${net > 0 ? 'Won' : 'Lost'} £${Math.abs(net * r.tmin).toFixed(net * r.tmin % 1 ? 2 : 0)}.`;
+  const detail = g.hands.length > 1 ? ' (' + lines.map(v => v > 0 ? 'win' : v < 0 ? 'loss' : 'push').join(', ') + ')' : '';
+  const dealerTxt = d > 21 ? 'Dealer busts.' : `Dealer has ${d}.`;
+  if (P.phase === 'play') P.msg = (P.msg ? P.msg + ' ' : '') + `${dealerTxt} ${money}${detail}`;
+  else { P.head = note || 'Hand over'; P.msg = `${dealerTxt} ${money}`; }
+  P.phase = 'done';
+  if (P.since >= QUIZ_EVERY) { P.quiz = true; P.since = 0; }
+  render();
+}
+
+function checkCount() {
+  const v = parseInt($('qIn').value, 10);
+  if (Number.isNaN(v)) { $('qIn').focus(); return; }
+  P.cc++;
+  const ok = v === P.rc;
+  if (ok) P.ccOk++;
+  P.head = ok ? '✓ Count right' : '✗ Count off';
+  P.msg = ok ? `Running count ${fmt(P.rc)}, true count ${fmt(tc(), 1)}. Keep going.` : `The running count is ${fmt(P.rc)}, not ${fmt(v)}. True count ${fmt(tc(), 1)}. Recount from here.`;
+  P.quiz = false; $('qIn').value = '';
+  render();
+}
+
+const fmt = (x, d = 0) => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(d);
+const card = (r, i, hide) => hide ? '<div class="pc back"></div>' : `<div class="pc${(r + i) % 4 === 1 || (r + i) % 4 === 2 ? ' r' : ''}"><span>${LBL(r)}</span><i>${SUITS[(r + i) % 4]}</i></div>`;
+
+function render() {
+  const r = R(), g = P.g;
+  $('pHands').textContent = P.hands;
+  $('pAcc').textContent = P.dec ? Math.round(P.good / P.dec * 100) + '%' : '—';
+  $('pCnt').textContent = P.cc ? `${P.ccOk}/${P.cc}` : '—';
+  $('pBank').textContent = '£' + Math.round(P.bank).toLocaleString('en-GB');
+  $('prHead').textContent = P.head;
+  $('prMsg').textContent = P.msg;
+  $('prBet').textContent = P.phase === 'done' || (P.shuf && P.phase === 'play') ? P.betMsg : '';
+  // table
+  if (g) {
+    $('prOthers').innerHTML = g.others.map((o, k) => `<div class="mini">${o.map((c, i) => card(c, i + k)).join('')}<small>${tot(o).t > 21 ? 'bust' : tot(o).t}</small></div>`).join('');
+    $('prD').innerHTML = g.dealer.map((c, i) => card(c, i + 2, i === 1 && !g.holeShown)).join('');
+    $('prDT').textContent = g.holeShown ? tot(g.dealer).t : 'shows ' + LBL(g.dealer[0]);
+    $('prP').innerHTML = g.hands.map((h, k) => `<div class="hand${g.hands.length > 1 && k === g.cur && P.phase === 'play' ? ' cur' : ''}">${h.cards.map((c, i) => card(c, i + 1 + k)).join('')}</div>`).join('');
+    $('prPT').textContent = g.hands.map(h => { const x = tot(h.cards); return h.surr ? 'surrendered' : x.t > 21 ? 'bust' : (x.soft && x.t < 21 ? 'soft ' : '') + x.t; }).join(' · ');
+  } else {
+    $('prOthers').innerHTML = '<div class="mini"><div class="pc ghost"></div></div><div class="mini"><div class="pc ghost"></div></div>';
+    $('prD').innerHTML = '<div class="pc ghost"></div>'; $('prP').innerHTML = '<div class="pc ghost"></div><div class="pc ghost"></div>';
+    $('prDT').textContent = ''; $('prPT').textContent = '';
+  }
+  // controls
+  const playing = P.phase === 'play';
+  $('prActs').hidden = !playing;
+  $('prBetRow').hidden = playing || P.quiz;
+  $('prQuiz').hidden = !(P.quiz && !playing);
+  if (playing) { const L = legal(); for (const k of 'HSDPR') $('a' + k).disabled = !L[k]; }
+  $('uN').textContent = `${P.units} unit${P.units > 1 ? 's' : ''} · £${P.units * r.tmin}`;
+  $('uMinus').disabled = P.units <= 1; $('uPlus').disabled = P.units >= r.spread;
+  save();
+}
+
+function save() { try { localStorage.setItem('bj-practice', JSON.stringify(P)); } catch (e) {} window.__prState = P; }
+function load() { try { const v = JSON.parse(localStorage.getItem('bj-practice') || 'null'); if (v && v.shoe) P = Object.assign(fresh(), v); } catch (e) {} }
+
+// mode switch
+function mode(m) {
+  $('advView').hidden = m !== 'a'; $('prView').hidden = m !== 'p';
+  $('mA').setAttribute('aria-pressed', String(m === 'a')); $('mP').setAttribute('aria-pressed', String(m === 'p'));
+  try { localStorage.setItem('bj-mode', m); } catch (e) {}
+  if (m === 'p') render();
+}
+$('mA').addEventListener('click', () => mode('a'));
+$('mP').addEventListener('click', () => mode('p'));
+for (const k of 'HSDPR') $('a' + k).addEventListener('click', () => act(k));
+$('deal').addEventListener('click', deal);
+$('uMinus').addEventListener('click', () => { P.units = Math.max(1, P.units - 1); render(); });
+$('uPlus').addEventListener('click', () => { P.units = Math.min(R().spread, P.units + 1); render(); });
+$('qGo').addEventListener('click', checkCount);
+$('qIn').addEventListener('keydown', e => { if (e.key === 'Enter') checkCount(); });
+$('prReset').addEventListener('click', () => { const b = $('prReset'); if (b.dataset.sure) { P = fresh(); newShoe(); delete b.dataset.sure; b.textContent = 'Reset stats'; render(); } else { b.dataset.sure = 1; b.textContent = 'Tap again'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Reset stats'; }, 3000); } });
+addEventListener('keydown', e => {
+  if ($('prView').hidden || e.target.closest('input,select,textarea')) return;
+  const k = e.key.toLowerCase(), map = { h: 'H', s: 'S', d: 'D', p: 'P', r: 'R' };
+  if (P.phase === 'play' && map[k]) { act(map[k]); e.stopImmediatePropagation(); e.preventDefault(); }
+  else if (k === ' ' || k === 'enter') { if (!$('prBetRow').hidden) { deal(); e.preventDefault(); } }
+}, true);
+
+load();
+if (!P.shoe.length) newShoe();
+let m0 = 'a'; try { m0 = localStorage.getItem('bj-mode') || 'a'; } catch (e) {}
+mode(m0);
+render();
+}
+
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
