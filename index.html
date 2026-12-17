@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Blackjack odds advisor</title>
-<meta name="claude:search" content="A compact, phone-sized blackjack card-counting and odds advisor. Tap in each card as it is dealt and it keeps the Hi-Lo running and true count, works out the exact odds of every play for the cards left in the shoe, and tells you whether to hit, stand, double, split or surrender and how much to bet. Looks like a green felt casino table with playing cards, a keypad and bar charts of dealer outcomes. Bets are shown in pounds. A practice mode deals hands, grades each play and bet, and quizzes your running count.">
+<meta name="claude:search" content="A compact, phone-sized blackjack card-counting and odds advisor. Tap in each card as it is dealt and it keeps the Hi-Lo running and true count, works out the exact odds of every play for the cards left in the shoe, and tells you whether to hit, stand, double, split or surrender and how much to bet. Looks like a green felt casino table with playing cards, a keypad and bar charts of dealer outcomes. Bets are shown in pounds; you set your bet and mark each hand won or lost to keep a running bank. A practice mode deals hands, grades each play and bet, and quizzes your running count.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b4a31">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -102,6 +102,20 @@ button{cursor:pointer;border:0;border-radius:10px;min-height:44px}
 .quiz input{min-height:50px;border-radius:10px;border:0;padding:0 12px;background:var(--ivory);color:#16181a;font-size:20px}
 .quiz button{color:#fff;font-weight:700}
 .ghostbtn{background:transparent;color:var(--ivory);opacity:.7;font-size:14px;min-height:40px}
+.abar{grid-template-columns:repeat(3,minmax(0,1fr))}
+.abar .st{text-align:start;color:inherit;min-height:0;font:inherit;cursor:pointer}
+.abar .st.bet{color:#14181a}
+.help{font-size:14px;line-height:1.35;opacity:.9;min-height:19px}
+.betline{display:grid;grid-template-columns:minmax(0,1fr) auto 48px minmax(0,1fr) 48px;gap:6px;align-items:center}
+.betline span{font-size:14px;opacity:.85;padding-inline-start:4px}
+.betline b{text-align:center;font:800 22px Archivo,sans-serif}
+.betline button{background:rgba(255,255,255,.14);color:var(--ivory);font:700 20px Archivo,sans-serif;min-height:46px}
+.betline #undo{font:600 15px Inter,sans-serif}
+.res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.res button{background:rgba(255,255,255,.14);color:var(--ivory);font-weight:700;font-size:15px;min-height:50px}
+.res .win{background:#1f8a57}.res .lose{background:var(--red)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.tools button{background:var(--felt);color:#fff;padding:0 16px;font-weight:600}
 .more{max-width:1240px;margin:0 auto;padding:8px max(4vw,12px) 32px}
 details{border-bottom:1px solid var(--line)}
 summary{cursor:pointer;font:700 18px Archivo,sans-serif;padding:14px 0;min-height:44px}
@@ -143,12 +157,12 @@ tr.on td{background:color-mix(in srgb,var(--red) 14%,transparent)}
 <section id="table">
   <div class="mode" role="group" aria-label="Mode"><button id="mA" aria-pressed="true">Advisor</button><button id="mP" aria-pressed="false">Practice</button></div>
   <div id="advView" class="view">
-  <div class="bar">
-    <div class="st"><small>RC</small><b id="rc">0</b></div>
-    <div class="st"><small>TC</small><b id="tc">0.0</b></div>
-    <div class="st"><small>Decks</small><b id="dl">6.0</b></div>
-    <div class="st bet"><small>Bet</small><b id="betAmt">—</b></div>
+  <div class="bar abar">
+    <button class="st" data-h="bank"><small>Your bank</small><b id="bank">£1,000</b></button>
+    <button class="st" data-h="count"><small>Count</small><b id="tc">0</b></button>
+    <button class="st bet" data-h="sugg"><small>Bet next</small><b id="betAmt">—</b></button>
   </div>
+  <div class="help" id="help">Tap a box above to see what it means.</div>
   <div class="hands">
     <div class="seat"><div class="lab">Dealer <b id="dTot"></b></div><div class="cards" id="dCards"></div></div>
     <div class="seat"><div class="lab">You <b id="pTot"></b><span id="pNote"></span></div><div class="cards" id="pCards"></div></div>
@@ -164,7 +178,8 @@ tr.on td{background:color-mix(in srgb,var(--red) 14%,transparent)}
       <button id="tD" data-t="d">Dealer &amp; table</button><button id="tP" data-t="p">You</button>
     </div>
     <div class="keys" id="keys"></div>
-    <div class="acts"><button id="undo">Undo</button><button id="next" class="hot">Next hand</button><button id="shuffle">New shoe</button></div>
+    <div class="betline"><button id="undo">Undo</button><span>Your bet</span><button id="bMinus" aria-label="Lower bet">−</button><b id="myBet">£25</b><button id="bPlus" aria-label="Raise bet">+</button></div>
+    <div class="res" role="group" aria-label="How did the hand end?"><button id="rWon" class="win">Won</button><button id="rLost" class="lose">Lost</button><button id="rPush">Push</button><button id="rBJ" class="win">Blackjack</button></div>
   </div>
   </div>
   <div id="prView" class="view" hidden>
@@ -215,13 +230,14 @@ tr.on td{background:color-mix(in srgb,var(--red) 14%,transparent)}
     <label class="f">Decks<select id="decks"><option>1</option><option>2</option><option>4</option><option selected>6</option><option>8</option></select></label>
     <label class="f">Blackjack pays<select id="payout"><option value="1.5" selected>3 to 2</option><option value="1.2">6 to 5</option></select></label>
     <label class="f">Table minimum (£)<input id="tmin" type="number" min="1" value="25" inputmode="decimal"></label>
-    <label class="f">Your bankroll (£)<input id="roll" type="number" min="0" value="10000" inputmode="decimal"></label>
+    <label class="f">Starting bank (£)<input id="roll" type="number" min="0" value="1000" inputmode="decimal"></label>
     <label class="f">Max bet spread (units)<input id="spread" type="number" min="1" max="50" value="12" inputmode="numeric"></label>
     <label class="chk"><input id="h17" type="checkbox"> Dealer hits soft 17</label>
     <label class="chk"><input id="das" type="checkbox" checked> Double after split</label>
     <label class="chk"><input id="surr" type="checkbox" checked> Late surrender</label>
     <label class="chk"><input id="peek" type="checkbox" checked> Dealer peeks for blackjack</label>
   </form>
+  <div class="tools"><button id="shuffle" type="button">Dealer shuffled: start the count again</button><button id="resetBank" type="button">Reset my bank to the starting amount</button></div>
   <p class="mute" id="edgeLine"></p>
 </div></section>
 
@@ -446,7 +462,7 @@ const EVNAME = {stand:'Stand',hit:'Hit',double:'Double',split:'Split',surrender:
 const pct = x => (x * 100).toFixed(1) + '%';
 const sgn = x => (x >= 0 ? '+' : '−') + Math.abs(x * 100).toFixed(1) + '%';
 
-let S = { log: [], target: 'd', rules: null };
+let S = { log: [], target: 'd', rules: null, bank: null, bet: null, last: null, help: '' };
 
 function rules() {
   return { decks: +$('decks').value, payout: +$('payout').value, h17: $('h17').checked, das: $('das').checked,
@@ -472,7 +488,7 @@ function add(r) {
   const h = S.hand || 0;
   let t = S.target;
   if (t === 'd' && hand('d').length >= 1) t = 'o';
-  S.log.push({ r, t, h });
+  S.log.push({ r, t, h }); S.last = null;
   if (t === 'd' && hand('d').length >= 1) S.target = 'p';
   else if (t === 'd') S.target = 'p';
   render();
@@ -485,9 +501,9 @@ function render() {
   const R = rules(), s = shoe(R);
   const left = s.reduce((a, b) => a + b, 0), decksLeft = Math.max(left / 52, 0.25);
   const rc = S.log.reduce((a, e) => a + HILO(e.r), 0), tc = rc / decksLeft;
-  $('rc').textContent = (rc > 0 ? '+' : '') + rc;
+  if (S.bank == null) S.bank = R.roll;
+  $('bank').textContent = money(S.bank);
   $('tc').textContent = (tc > 0 ? '+' : '') + tc.toFixed(1);
-  $('dl').textContent = (left / 52).toFixed(1);
   // bet
   const base = Eng.baseEdge(R), edge = -base + 0.005 * tc;
   let amt, why;
@@ -495,12 +511,22 @@ function render() {
     if (tc <= -1 && R.decks >= 4) { amt = 'Leave'; why = `True count ${tc.toFixed(1)}: the house has about ${pct(-edge)}. Wong out until the shuffle.`; }
     else { amt = '£' + R.tmin; why = `Edge ${sgn(edge)}. Bet the table minimum.`; }
   } else {
-    const kelly = R.roll * edge / 1.3 / 2;
+    const kelly = Math.max(0, S.bank) * edge / 1.3 / 2;
     const units = Math.min(R.spread, Math.max(1, Math.floor(tc - 1 + 1e-9)));
     const b = Math.min(R.tmin * R.spread, Math.max(R.tmin, Math.round(Math.min(kelly, R.tmin * units) / R.tmin) * R.tmin));
     amt = '£' + b; why = `You have the edge: about ${sgn(edge)}. Half-Kelly is £${Math.round(kelly)}; your ${units}-unit ramp caps it.`;
   }
   $('betAmt').textContent = amt;
+  const sugg = amt.startsWith('£') ? +amt.slice(1) : R.tmin;
+  if (S.bet == null) S.bet = sugg;
+  $('myBet').textContent = money(S.bet);
+  $('bMinus').disabled = S.bet <= 5;
+  const H = {
+    bank: `Your money: ${money(S.bank)}. Tap Won, Lost, Push or Blackjack after each hand and it goes up or down by your bet.`,
+    count: `How good the cards left are for you. Above +1 the odds swing your way, so bet bigger; at 0 or below, bet small. (${rc > 0 ? '+' : ''}${rc} counted so far, ${(left / 52).toFixed(1)} decks left.)`,
+    sugg: amt === 'Leave' ? 'The cards left are bad for you. Best move: sit this one out until the dealer shuffles.' : `What the count says to bet next: ${amt}. ${why} Change your real bet with − and +.`
+  };
+  $('help').textContent = S.help ? H[S.help] : 'Tap a box above to see what it means.';
   $('edgeLine').textContent = `With these rules the house edge off the top is about ${pct(base)} against perfect basic strategy. Each +1 of true count moves about 0.5% to you, so you break even near true count +${(base / 0.005).toFixed(1)}.`;
   // cards
   const d = hand('d'), p = hand('p');
@@ -570,14 +596,33 @@ function render() {
   }, 30);
 }
 
-function snap() { try { window.claude?.hot?.snapshot(() => ({ log: S.log, target: S.target, hand: S.hand || 0 })); } catch (e) {} }
+function snap() { try { localStorage.setItem('bj-bank', JSON.stringify(S.bank)); } catch (e) {} try { window.claude?.hot?.snapshot(() => ({ log: S.log, target: S.target, hand: S.hand || 0, bank: S.bank, bet: S.bet })); } catch (e) {} }
+function money(x) { const v = Math.abs(Math.round(x * 100) / 100), f = v % 1 ? 2 : 0; return (x < 0 ? '−£' : '£') + v.toLocaleString('en-GB', { minimumFractionDigits: f, maximumFractionDigits: f }); }
+function result(kind) {
+  const R = rules(), mult = { won: 1, lost: -1, push: 0, bj: R.payout }[kind];
+  const delta = S.bet * mult;
+  S.last = { delta, hand: handNo(), target: S.target, bet: S.bet };
+  S.bank += delta;
+  S.hand = handNo() + 1; S.target = 'd'; S.bet = null;
+  render();
+  $('help').textContent = (delta > 0 ? `+${money(delta)} banked. ` : delta < 0 ? `${money(delta)} taken off. ` : 'No change. ') + `Bank now ${money(S.bank)}. Tap Undo if that was wrong.`;
+}
 
 // events
 $('keys').addEventListener('click', e => { const b = e.target.closest('button'); if (b) add(+b.dataset.r); });
 document.querySelector('.tgt').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTarget(b.dataset.t); });
-$('undo').addEventListener('click', () => { const e = S.log.pop(); if (e) S.target = e.t; render(); });
-$('next').addEventListener('click', () => { S.hand = handNo() + 1; S.target = 'd'; render(); });
-$('shuffle').addEventListener('click', () => { if ($('shuffle').dataset.sure) { S.log = []; S.hand = 0; S.target = 'd'; delete $('shuffle').dataset.sure; $('shuffle').textContent = 'New shoe'; render(); } else { $('shuffle').dataset.sure = 1; $('shuffle').textContent = 'Tap again to reset'; setTimeout(() => { delete $('shuffle').dataset.sure; $('shuffle').textContent = 'New shoe'; }, 3000); } });
+$('undo').addEventListener('click', () => {
+  if (S.last) { S.bank -= S.last.delta; S.hand = S.last.hand; S.target = S.last.target; S.bet = S.last.bet; S.last = null; render(); return; }
+  const e = S.log.pop(); if (e) S.target = e.t; render(); });
+$('bMinus').addEventListener('click', () => { S.bet = Math.max(5, S.bet - 5); render(); });
+$('bPlus').addEventListener('click', () => { S.bet = S.bet + 5; render(); });
+$('rWon').addEventListener('click', () => result('won'));
+$('rLost').addEventListener('click', () => result('lost'));
+$('rPush').addEventListener('click', () => result('push'));
+$('rBJ').addEventListener('click', () => result('bj'));
+document.querySelector('.abar').addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (!b) return; S.help = S.help === b.dataset.h ? '' : b.dataset.h; render(); });
+$('resetBank').addEventListener('click', () => { S.bank = rules().roll; S.last = null; render(); $('help').textContent = `Bank reset to ${money(S.bank)}.`; });
+$('shuffle').addEventListener('click', () => { const b = $('shuffle'), t = 'Dealer shuffled: start the count again'; if (b.dataset.sure) { S.log = []; S.hand = 0; S.target = 'd'; S.last = null; delete b.dataset.sure; b.textContent = t; render(); } else { b.dataset.sure = 1; b.textContent = 'Tap again to confirm'; setTimeout(() => { delete b.dataset.sure; b.textContent = t; }, 3000); } });
 $('rules').addEventListener('input', () => { try { localStorage.setItem('bj-rules', JSON.stringify(rules())); } catch (e) {} render(); });
 $('rules').addEventListener('submit', e => e.preventDefault());
 addEventListener('keydown', e => {
@@ -587,15 +632,16 @@ addEventListener('keydown', e => {
   if (map[k] || /^[2-9]$/.test(k)) { add(map[k] || +k); e.preventDefault(); }
   else if (k === 'd') setTarget('d'); else if (k === 'y') setTarget('p'); else if (k === 'o') setTarget('d');
   else if (k === 'backspace') { $('undo').click(); e.preventDefault(); }
-  else if (k === 'n') $('next').click();
 });
 
 // restore saved rules
-try { const r = JSON.parse(localStorage.getItem('bj-rules') || 'null'); if (r) { $('decks').value = r.decks; $('payout').value = r.payout; $('h17').checked = r.h17; $('das').checked = r.das; $('surr').checked = r.surrender; $('peek').checked = r.peek; $('tmin').value = r.tmin; $('roll').value = r.roll; $('spread').value = r.spread; } } catch (e) {}
+try { const r = JSON.parse(localStorage.getItem('bj-rules') || 'null'); if (r) { $('decks').value = r.decks; $('payout').value = r.payout; $('h17').checked = r.h17; $('das').checked = r.das; $('surr').checked = r.surrender; $('peek').checked = r.peek; $('tmin').value = r.tmin; $('roll').value = r.roll === 10000 ? 1000 : r.roll; $('spread').value = r.spread; } } catch (e) {}
 
 // example mid-shoe so it opens in use
 const sample = { log: [5,3,2,6,4,10,2,6,9,4,3,5,1,7,6,2,8,5,4,3,10,6].map(r => ({ r, t: 'o', h: 0 })).concat([{ r: 10, t: 'd', h: 1 }, { r: 10, t: 'p', h: 1 }, { r: 6, t: 'p', h: 1 }]), target: 'p', hand: 1 };
-const start = d => { const v = d && d.log ? d : sample; S.log = v.log; S.target = v.target || 'd'; S.hand = v.hand || 0; render(); };
+const start = d => { const v = d && d.log ? d : sample; S.log = v.log; S.target = v.target || 'd'; S.hand = v.hand || 0;
+  let b = null; try { b = JSON.parse(localStorage.getItem('bj-bank') || 'null'); } catch (e) {}
+  S.bank = typeof v.bank === 'number' ? v.bank : typeof b === 'number' ? b : null; S.bet = typeof v.bet === 'number' ? v.bet : null; render(); };
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);
 }
 </script>
