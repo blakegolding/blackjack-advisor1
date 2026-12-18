@@ -364,6 +364,52 @@ summary{color:#f1dc9e}
 .shoe-bars b{font:700 12px Inter,sans-serif;color:#f1dc9e}
 .shoe-bars b.rd{color:#ff8597}
 .shoe-tip{font-size:12px;color:rgba(236,211,149,.6);min-height:16px;margin-top:2px}
+
+/* shoe: green = left */
+.shoe-bars button{grid-template-rows:14px 46px 14px 16px}
+.shoe-bars i{font:700 11px Inter,sans-serif;font-style:normal;color:#6fe0a5}
+/* analytics */
+.ana{border:1px solid var(--line2);border-radius:16px;padding:8px 10px 10px;background:linear-gradient(180deg,#14110c,#0a0907);margin-top:10px}
+.ana-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px;border-radius:999px;background:rgba(0,0,0,.35);border:1px solid var(--line2)}
+.ana-tabs button{background:none;border:0;color:rgba(240,228,198,.75);font:600 14px Inter,sans-serif;min-height:38px;border-radius:999px}
+.ana-tabs button[aria-pressed=true]{background:linear-gradient(180deg,#fbe7a8,var(--gold) 52%,var(--gold2));color:#24190a}
+.ana h4{font:600 13px Inter,sans-serif;color:rgba(236,211,149,.8);margin:12px 0 6px;display:flex;justify-content:space-between;gap:8px}
+.ana h4 .h4r{font-weight:400;color:rgba(236,211,149,.55)}
+.ana-empty{color:rgba(236,211,149,.6);font-size:14px;margin:14px 2px}
+.ana-note{font-size:12.5px;color:rgba(236,211,149,.6);margin:10px 0 0;line-height:1.4}
+.ana-tip{font-size:13px;color:#f1dc9e;min-height:18px;margin-top:6px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.tiles div{border:1px solid rgba(226,192,106,.22);border-radius:12px;padding:6px 8px;background:rgba(255,255,255,.02)}
+.tiles small{display:block;font-size:11.5px;color:rgba(236,211,149,.65)}
+.tiles b{font:700 20px 'Playfair Display',Georgia,serif;color:#fff3d0;font-variant-numeric:lining-nums}
+.pos{color:#6fe0a5!important}.neg{color:#ff8a98!important}
+.stack{display:flex;gap:2px;height:16px;border-radius:5px;overflow:hidden}
+.sg{display:block;height:100%}.sg.w,.k.w{background:#6fe0a5}.sg.p,.k.p{background:#8d8474}.sg.l,.k.l{background:#ff8a98}
+.stack-l{display:flex;gap:14px;font-size:13px;color:rgba(240,228,198,.85);margin-top:5px}
+.k{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.hb,.dv{display:grid;grid-template-columns:44px 1fr 52px;align-items:center;gap:8px;min-height:22px}
+.hl{font-size:13px;color:rgba(240,228,198,.85)}
+.hv{font:600 13px Inter,sans-serif;color:#f4ead0;text-align:right;font-variant-numeric:tabular-nums}
+.ht{height:10px;border-radius:4px;background:rgba(255,255,255,.05);overflow:hidden}
+.hf{display:block;height:100%;border-radius:0 4px 4px 0}
+.hf.gold{background:linear-gradient(90deg,#b88a2e,#e2c06a)}.hf.good{background:#6fe0a5}
+.dt{position:relative;height:12px}
+.dt .mid{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:rgba(236,211,149,.4)}
+.df{position:absolute;top:0;bottom:0}.df.pos{background:#6fe0a5;border-radius:0 4px 4px 0}.df.neg{background:#ff8a98;border-radius:4px 0 0 4px}
+.dv.best .hl,.dv.best .hv{color:#f1dc9e;font-weight:700}
+.edge-big{display:flex;align-items:baseline;gap:10px;margin-top:12px}
+.edge-big b{font:700 34px 'Playfair Display',Georgia,serif;font-variant-numeric:lining-nums}
+.edge-big span{font-size:14px;color:rgba(240,228,198,.8)}
+.gauge{position:relative;height:12px;border-radius:999px;margin-top:8px;background:linear-gradient(90deg,rgba(255,138,152,.55),rgba(141,132,116,.35) 50%,rgba(111,224,165,.55))}
+.gz{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:#0a0907}
+.gm{position:absolute;top:-5px;width:6px;height:22px;margin-left:-3px;border-radius:3px;background:#fff3d0;box-shadow:0 0 0 2px #0a0907}
+.gauge-l{display:flex;justify-content:space-between;font-size:11.5px;color:rgba(236,211,149,.6);margin-top:4px}
+.ana-call{margin:12px 0 0;font-size:15px;color:rgba(240,228,198,.9)}.ana-call b{color:#f1dc9e}
+.spark-chart{width:100%;height:auto;display:block}
+.spark-chart .ref{stroke:rgba(236,211,149,.35);stroke-dasharray:4 4;stroke-width:1}
+.spark-chart polyline{fill:none;stroke-width:2;stroke-linejoin:round}
+.spark-chart polyline.gold{stroke:#e2c06a}.spark-chart polyline.green{stroke:#6fe0a5}
+.spark-chart circle.gold{fill:#e2c06a;stroke:#0a0907;stroke-width:2}.spark-chart circle.green{fill:#6fe0a5;stroke:#0a0907;stroke-width:2}
 </style>
 </head>
 <body>
@@ -392,7 +438,7 @@ summary{color:#f1dc9e}
   <div class="shoe" id="shoeBox">
     <div class="shoe-h"><b>The shoe</b><span id="shoeSum"></span></div>
     <div class="shoe-bars" id="shoeBars" role="img"></div>
-    <div class="shoe-tip" id="shoeTip">Gold = still in the shoe · red number = gone · tap a bar</div>
+    <div class="shoe-tip" id="shoeTip">Red on top = gone · green underneath = still in the shoe · tap a bar</div>
   </div>
   <div class="pad">
     <div class="dest" role="group" aria-label="Where the next card goes">
@@ -402,6 +448,15 @@ summary{color:#f1dc9e}
     <div class="keys" id="keys"></div>
     <div class="ctl" id="ctl"></div>
   </div>
+  <div class="ana" id="ana">
+    <div class="ana-tabs" role="group" aria-label="Analytics">
+      <button type="button" data-tab="hand" aria-pressed="true">This hand</button><button type="button" data-tab="edge" aria-pressed="false">Your edge</button><button type="button" data-tab="sess" aria-pressed="false">Session</button>
+    </div>
+    <div class="ana-pane" id="paneHand"></div>
+    <div class="ana-pane" id="paneEdge" hidden></div>
+    <div class="ana-pane" id="paneSess" hidden></div>
+    <div class="ana-tip" id="anaTip"></div>
+  </div>
   </div>
 </section>
 <div class="more">
@@ -410,16 +465,7 @@ summary{color:#f1dc9e}
   <div class="legs"><article class="leg"><div class="mono">RB</div><div><small>1956</small><h3>The Four Horsemen</h3><p>Roger Baldwin, Wilbert Cantey, Herbert Maisel and James McDermott, four US Army men at Aberdeen Proving Ground, worked out the first accurate basic strategy on desk calculators and published it in the Journal of the American Statistical Association.</p><p class="use"><b>In your app:</b> Basic strategy: the chart behind every “counter’s play”.</p></div></article><article class="leg"><div class="mono">ET</div><div><small>1962</small><h3>Edward O. Thorp</h3><p>A maths professor who ran millions of deals on MIT’s IBM 704 and proved in Beat the Dealer that tracking used cards can swing the odds to the player. He sized his bets with the Kelly formula, encouraged by Claude Shannon.</p><p class="use"><b>In your app:</b> The whole idea of counting, and Kelly-style bet sizing for “Bet next”.</p></div></article><article class="leg"><div class="mono">HD</div><div><small>1963</small><h3>Harvey Dubner</h3><p>Introduced the High-Low count: +1 for 2–6, −1 for tens and aces. Simple enough to do in your head, strong enough to win. IBM’s Julian Braun later refined it by computer.</p><p class="use"><b>In your app:</b> The Count box: it uses Hi-Lo.</p></div></article><article class="leg"><div class="mono">SW</div><div><small>1975</small><h3>Stanford Wong</h3><p>In Professional Blackjack he made back-counting famous: watch a table, join only when the count is good, leave when it turns. Players still call it “Wonging”.</p><p class="use"><b>In your app:</b> “Sit out” when the count drops to −1 or lower.</p></div></article><article class="leg"><div class="mono">PG</div><div><small>1979</small><h3>Peter Griffin</h3><p>A maths professor at Sacramento State whose The Theory of Blackjack measured exactly how much removing each card shifts the edge: the “effects of removal”.</p><p class="use"><b>In your app:</b> The exact odds for the cards actually left in your shoe.</p></div></article><article class="leg"><div class="mono">KU</div><div><small>1970s</small><h3>Al Francesco & Ken Uston</h3><p>Francesco invented the Big Player team: spotters count quietly and signal a big bettor in. Uston played on it, wrote about it, and won the 1982 New Jersey Supreme Court case that stopped Atlantic City barring counters on its own say-so.</p><p class="use"><b>In your app:</b> The Count box: every card you and the dealer are dealt is counted.</p></div></article><article class="leg"><div class="mono">MIT</div><div><small>1979</small><h3>The MIT Blackjack Team</h3><p>Students and graduates who ran disciplined team play for two decades, inspiring Bringing Down the House and the film 21. Their edge was method: strict records and bankroll rules.</p><p class="use"><b>In your app:</b> Your bank: every hand settled and tracked automatically.</p></div></article><article class="leg"><div class="mono">DS</div><div><small>1997</small><h3>Don Schlesinger</h3><p>In Blackjack Attack he showed that a handful of count-based changes to basic strategy deliver most of the gain: the Illustrious 18 and the Fab 4 surrenders.</p><p class="use"><b>In your app:</b> The index plays the advisor uses at each true count.</p></div></article></div>
   <p class="mute">Sources: Las Vegas Advisor’s Blackjack Hall of Fame and history articles, UC Irvine’s Thorp exhibit, Wikipedia (MIT Blackjack Team, Ken Uston, Stanford Wong).</p>
 </div></section></details>
-<details><summary>Odds detail</summary>
-<section class="band"><div class="wrap">
-  <div class="cols">
-    <div class="panel"><h3>If you stand now</h3><div class="big3" id="standOdds"></div><div class="mute" id="bustHit"></div><div class="mute" id="ins"></div></div>
-    <div class="panel"><h3>Where the dealer finishes</h3><div id="dealer"></div><div class="mute" id="peekNote"></div></div>
-    <div class="panel"><h3>What's left in the shoe</h3><div class="comp" id="comp"></div><div class="mute" id="compNote" style="margin-top:8px"></div></div>
-  </div>
-</div></section>
-
-</details><details><summary>Table rules &amp; bankroll</summary><section class="band"><div class="wrap">
+<details><summary>Table rules &amp; bankroll</summary><section class="band"><div class="wrap">
   <form class="rules" id="rules">
     <label class="f">Decks<select id="decks"><option>1</option><option>2</option><option>4</option><option selected>6</option><option>8</option></select></label>
     <label class="f">Blackjack pays<select id="payout"><option value="1.5" selected>3 to 2</option><option value="1.2">6 to 5</option></select></label>
@@ -440,7 +486,7 @@ summary{color:#f1dc9e}
     <h2>How your advisor thinks</h2>
     <p><b>Exact play.</b> For every hand it removes every card you've entered from the shoe and calculates the dealer's chance of finishing on 17 to 21 or busting, then the expected return of standing, hitting (playing on perfectly), doubling, splitting and surrendering. The best number wins. That's a composition-dependent answer, sharper than any chart, as long as you entered every card you saw.</p>
     <p><b>The counter's play.</b> Underneath it shows what a disciplined Hi-Lo counter would do: basic strategy, overruled by the Illustrious 18 and Fab 4 index plays at the current true count. When the two disagree, the exact play is mathematically better; the counter's play is what you can actually do at a table from memory.</p>
-    <p><b>Betting.</b> Your edge is roughly the rule-adjusted house edge plus 0.5% for every point of true count. When the edge is positive it suggests a bet near half-Kelly (bankroll × edge ÷ 1.3 ÷ 2), capped by your spread; when it's negative, it bets the minimum, or tells you to leave the table at true count −1 or worse in a shoe game.</p>
+    <p><b>Betting.</b> Your edge comes from the exact cards left: the rule-adjusted house edge, shifted by Peter Griffin’s effect of removal for every card gone (the Hi-Lo count gives a close shortcut: about 0.5% per point of true count). When the edge is positive it suggests a bet near half-Kelly (bankroll × edge ÷ 1.3 ÷ 2), capped by your spread; when it's negative, it bets the minimum, or tells you to leave the table at true count −1 or worse in a shoe game.</p>
     <div class="note"><b>Before you take this into a casino.</b> Counting cards in your head is legal, but using any device to count or calculate odds at the table is a crime in Nevada and many other places, and casinos will back off or ban counters. Use this to practise, to study your own hands, and at home games. Against online games that shuffle every hand the count resets to zero and gives you nothing.</div>
   </div>
   <div>
@@ -493,13 +539,17 @@ const Eng = (() => {
     const D = s => dealerDist(s, up, R, memoD);
     const sv = (s, t) => { if (t > 21) return -1; const d = D(s); let ev = d[5] - d[6]; for (let i = 0; i < 5; i++) { const dt = 17 + i; if (t > dt) ev += d[i]; else if (t < dt) ev -= d[i]; } return ev; };
     const N = s => { let n = 0; for (let r = 1; r <= 10; r++) n += s[r]; return n; };
+    // Chance your next card is r. After the dealer peeks and has no blackjack, the hole card is known
+    // not to be the blackjack card, which shifts your draw odds slightly (exact: s[r]·(n_ok − [r ok]) / (n_ok·(n − 1))).
+    const cond = R.peek && (up === 1 || up === 10), bad = up === 1 ? 10 : 1;
+    const P = (s, n, r) => { if (!cond) return s[r] / n; const ok = n - s[bad]; return ok > 0 && n > 1 ? s[r] * (ok - (r === bad ? 0 : 1)) / (ok * (n - 1)) : s[r] / n; };
     // best of stand/hit after this point
     const hit = (s, h, a) => {
       const k = key(s) + '|' + h + a;
       if (memoH.has(k)) return memoH.get(k);
       const n = N(s); let ev = 0;
       for (let r = 1; r <= 10; r++) {
-        if (!s[r]) continue; const p = s[r] / n;
+        if (!s[r]) continue; const p = P(s, n, r);
         const nh = h + r, na = a || r === 1;
         if (nh > 21) { ev -= p; continue; }
         s[r]--; const t = eff(nh, na); ev += p * Math.max(sv(s, t), t === 21 ? -9 : hit(s, nh, na)); s[r]++;
@@ -509,7 +559,7 @@ const Eng = (() => {
     const dbl = (s, h, a) => {
       const n = N(s); let ev = 0;
       for (let r = 1; r <= 10; r++) {
-        if (!s[r]) continue; const p = s[r] / n; const nh = h + r;
+        if (!s[r]) continue; const p = P(s, n, r); const nh = h + r;
         if (nh > 21) { ev -= 2 * p; continue; }
         s[r]--; ev += 2 * p * sv(s, eff(nh, a || r === 1)); s[r]++;
       }
@@ -526,7 +576,7 @@ const Eng = (() => {
     if (two && cards[0] === cards[1]) {
       const r0 = cards[0], n = N(s); let one = 0;
       for (let r = 1; r <= 10; r++) {
-        if (!s[r]) continue; const p = s[r] / n; s[r]--;
+        if (!s[r]) continue; const p = P(s, n, r); s[r]--;
         const hh = r0 + r, aa = r0 === 1 || r === 1, t = eff(hh, aa);
         let best;
         if (r0 === 1) best = sv(s, t);
@@ -537,7 +587,7 @@ const Eng = (() => {
     }
     // probabilities
     const n = N(s); let bust = 0;
-    for (let r = 1; r <= 10; r++) if (h + r > 21) bust += s[r] / n;
+    for (let r = 1; r <= 10; r++) if (h + r > 21 && s[r]) bust += P(s, n, r);
     res.bustOnHit = total >= 21 ? 1 : bust;
     const d = res.dist; let w = d[5], ps = 0, l = d[6];
     for (let i = 0; i < 5; i++) { const dt = 17 + i; if (total > dt) w += d[i]; else if (total === dt) ps += d[i]; else l += d[i]; }
@@ -640,7 +690,20 @@ const Eng = (() => {
     if (!R.peek) e += 0.0011;
     return e;
   }
-  return { analyse, basic, counterPlay, baseEdge, I18, FAB4, eff };
+  // Peter Griffin's effects of removal (The Theory of Blackjack): how much the player's edge
+  // changes, in %, when one card of that rank is taken out of a single deck.
+  const EOR = [0, -0.61, 0.38, 0.44, 0.55, 0.69, 0.46, 0.28, 0.00, -0.18, -0.51];
+  function shoeEdge(shoe, R) {
+    let n = 0; for (let r = 1; r <= 10; r++) n += shoe[r];
+    const parts = [0]; let edge = -baseEdge(R);
+    for (let r = 1; r <= 10; r++) {
+      const normal = (r === 10 ? 16 : 4) / 52, now = n ? shoe[r] / n : normal;
+      parts[r] = EOR[r] / 100 * (normal - now) * 52;
+      edge += parts[r];
+    }
+    return { edge, parts };
+  }
+  return { analyse, basic, counterPlay, baseEdge, shoeEdge, EOR, I18, FAB4, eff };
 })();
 
 </script>
@@ -796,15 +859,15 @@ function render() {
   $('bank').textContent = money(B);
   $('tc').textContent = (tc > 0 ? '+' : '') + tc.toFixed(1);
   // suggested bet
-  const base = Eng.baseEdge(R), edge = -base + 0.005 * tc;
+  const base = Eng.baseEdge(R), SE = Eng.shoeEdge(s, R), edge = SE.edge;
   let amt, why;
   if (edge <= 0) {
     if (tc <= -1 && R.decks >= 4) { amt = 'Sit out'; why = `The house has about ${pct(-edge)} right now.`; }
     else { amt = '£' + R.tmin; why = `The house still has the edge (${sgn(-edge).replace('+', '')}), so bet the minimum.`; }
   } else {
+    // half-Kelly: bank × edge ÷ variance (1.3) ÷ 2, in table-minimum steps, capped by your spread and your bank
     const kelly = Math.max(0, B) * edge / 1.3 / 2;
-    const units = Math.min(R.spread, Math.max(1, Math.floor(tc - 1 + 1e-9)));
-    const b = Math.min(R.tmin * R.spread, Math.max(R.tmin, Math.round(Math.min(kelly, R.tmin * units) / R.tmin) * R.tmin));
+    const b = Math.min(R.tmin * R.spread, Math.max(R.tmin, Math.floor(Math.min(kelly, B) / R.tmin) * R.tmin));
     amt = '£' + b; why = `You have the edge: about ${sgn(edge)}.`;
   }
   $('betAmt').textContent = amt;
@@ -818,6 +881,8 @@ function render() {
   if (S.help) $('help').textContent = H[S.help];
   else if (!$('help').textContent) $('help').textContent = 'Tap a box above to see what it means.';
   $('edgeLine').textContent = `With these rules the house edge off the top is about ${pct(base)} against perfect basic strategy. Each +1 of true count moves about 0.5% to you, so you break even near true count +${(base / 0.005).toFixed(1)}.`;
+  const myBet = amt === 'Sit out' ? 'I’d sit this one out' : `I’d bet ${amt}`;
+  const betWhy = amt === 'Sit out' ? `The cards left give the house about ${pct(-edge)}. I’d wait for a better shoe.` : edge > 0 ? `The cards left give you about ${sgn(edge)}, so I’d bet more (half-Kelly on ${money(B)}).` : `The house still has about ${pct(-edge)} with these cards, so I’d keep it to the minimum.`;
 
   // table
   const d = st.d, p = st.p[st.ph] || [];
@@ -837,7 +902,7 @@ function render() {
   const gone = FACES.reduce((a, f) => a + full - F[f], 0);
   $('shoeSum').textContent = `${gone} gone · ${13 * full - gone} left · ${(left / 52).toFixed(1)} decks`;
   $('shoeBars').setAttribute('aria-label', FACES.map(f => `${f}: ${F[f]} left, ${full - F[f]} gone`).join('; '));
-  $('shoeBars').innerHTML = FACES.map(f => { const g = full - F[f], tip = `${f}: ${F[f]} of ${full} still in the shoe, ${g} gone.`; return `<button type="button" data-f="${f}" data-tip="${tip}" title="${tip}"><em>${g ? g : ''}</em><span class="tr"><span class="fl" style="height:${F[f] / full * 100}%"></span></span><b>${f}</b></button>`; }).join('');
+  $('shoeBars').innerHTML = FACES.map(f => { const g = full - F[f], tip = `${f}: ${F[f]} of ${full} still in the shoe, ${g} gone.`; return `<button type="button" data-f="${f}" data-tip="${tip}" title="${tip}"><em>${g ? '−' + g : ''}</em><span class="tr"><span class="fl" style="height:${F[f] / full * 100}%"></span></span><i>${F[f]}</i><b>${f}</b></button>`; }).join('');
 
   // where the next card goes
   const to = dest(st)?.t;
@@ -856,33 +921,27 @@ function render() {
   else ctl = `<div class="betbox">${betUI}</div>`;
   $('ctl').innerHTML = ctl; $('ctl').dataset.mode = st.phase === 'you' && p.length >= 2 && !st.dbl[st.ph] ? 'acts' : st.phase;
 
-  // odds panels + index table
-  const comp = () => {
-    const full = r => (r === 10 ? 16 : 4) * R.decks;
-    const share = r => left ? s[r] / left : 0, norm = r => r === 10 ? 4 / 13 : 1 / 13;
-    const mx = Math.max(...RANKS.map(share), 0.0001);
-    $('comp').innerHTML = RANKS.map(r => `<div title="${s[r]} of ${full(r)} left"><div class="c ${share(r) > norm(r) * 1.04 ? 'rich' : ''}" style="height:${share(r) / mx * 85}%"></div>${LBL(r)}</div>`).join('');
-    $('compNote').textContent = `${left} cards left. Tens are ${pct(share(10))} of the shoe (normal 30.8%), aces ${pct(share(1))} (normal 7.7%). Red bars are ranks running rich.`;
-  };
-  comp();
+  // index table
   const u = d.length ? (d[0] === 1 ? 11 : d[0]) : 0, pt = p.length >= 2 ? tot(p) : null;
   const rows = Eng.I18.map(([n, ht, du, ix, hi]) => ({ n, ix, act: NAME[hi], on: pt && du === u && (ht === 'TT' ? p.length === 2 && p[0] === 10 && p[1] === 10 : !pt.soft && pt.t === ht) }))
     .concat(Eng.FAB4.map(([n, ht, du, ix]) => ({ n, ix, act: 'Surrender', on: pt && p.length === 2 && du === u && !pt.soft && pt.t === ht })));
   rows.unshift({ n: 'Insurance (dealer A)', ix: 3, act: 'Take it', on: u === 11 });
   $('idx').tBodies[0].innerHTML = rows.map(x => `<tr class="${x.on ? 'on' : ''}"><td>${x.n}</td><td>${x.ix > 0 ? '+' : ''}${x.ix}</td><td>${x.act}</td></tr>`).join('');
-  $('ins').textContent = st.phase === 'you' && u === 11 && p.length <= 2 ? `Insurance: ${pct(s[10] / left)} of the cards left are tens; it only pays above 33.3%. ${s[10] / left > 1 / 3 ? 'Take insurance.' : 'Decline insurance.'}` : '';
+  const insLine = st.phase === 'you' && u === 11 && p.length === 2 ? (s[10] / left > 1 / 3 ? ` Take insurance: ${pct(s[10] / left)} of the cards left are tens (it pays above 33.3%).` : ` I’d skip insurance: only ${pct(s[10] / left)} of the cards left are tens, and it needs over 33.3%.`) : '';
+  anaEdge(R, s, SE, tc, amt, B); anaSess(R);
 
   // the advice panel
   clearTimeout(timer); const my = ++job;
   const adv = $('adv'); adv.classList.remove('won', 'lost');
   const say = (h, w) => { $('play').textContent = h; $('why').textContent = w; $('evs').innerHTML = ''; $('busy').textContent = ''; };
   $('whyBtn').hidden = true; $('prof').hidden = true; $('prof').textContent = ''; $('evs').hidden = false;
-  if (st.phase === 'up') say('Dealer’s card', 'Set your bet on the chip, then tap the dealer’s face-up card.');
+  if (!(st.phase === 'you' && p.length >= 2 && !st.dbl[st.ph])) $('paneHand').innerHTML = `<p class="ana-empty">${st.phase === 'done' ? `Hand over: ${st.lines.join('. ')}.` : 'Your odds show here once the dealer’s card and your two cards are in.'}</p>`;
+  if (st.phase === 'up') say(myBet, `${betWhy} Set it on the chip, then tap the dealer’s card.`);
   else if (st.phase === 'you' && (p.length < 2 || st.dbl[st.ph])) say(st.dbl[st.ph] ? 'Your double card' : st.split ? `Hand ${st.ph + 1}` : 'Your cards', st.dbl[st.ph] ? 'Tap the one card you were dealt.' : st.split ? 'Tap the next card for this hand.' : 'Tap your two cards.');
   else if (st.phase === 'dealer') say('Dealer’s turn', d.length === 1 ? 'Tap the dealer’s hidden card.' : `Dealer has ${tot(d).t}. Tap each card they draw — I’ll settle your bet when they stop.`);
   else if (st.phase === 'done') {
     const v = st.delta;
-    say(v > 0 ? `You win ${money(v)}` : v < 0 ? `Dealer wins ${money(-v)}` : 'Push', `${st.lines.join('. ')}. Bank ${money(B)}.`);
+    say(v > 0 ? `You win ${money(v)}` : v < 0 ? `Dealer wins ${money(-v)}` : 'Push', `${st.lines.join('. ')}. Bank ${money(B)}. Next hand: ${myBet}.`);
     adv.classList.add(v > 0 ? 'won' : v < 0 ? 'lost' : 'push');
     if (v > 0 && S.party !== S.hand) { S.party = S.hand; sparkle(); }
   } else {
@@ -894,13 +953,26 @@ function render() {
       const ok = { stand: 1, hit: 1, double: L.double, split: L.split, surrender: L.surrender };
       const evs = Object.entries(res.ev).filter(([k]) => ok[k]).sort((a, b) => b[1] - a[1]);
       const best = evs[0];
-      $('play').textContent = EVNAME[best[0]];
       const agree = NAME[cp.play] === EVNAME[best[0]];
-      $('why').textContent = `${best[0] === 'hit' ? 'Tap the card you’re dealt. ' : ''}Expected ${sgn(best[1])} of your bet. A card counter plays ${NAME[cp.play]} here${agree ? '.' : ' — the exact maths for this shoe says otherwise.'}`;
-      $('evs').innerHTML = evs.map(([k, v]) => `<span class="evp${k === best[0] ? ' best' : ''}">${EVNAME[k]} <b class="${v >= 0 ? 'pos' : 'neg'}">${sgn(v)}</b></span>`).join('');
+      const second = evs[1], o = res.standOdds, dB = res.dist[5], upN = d[0] === 1 ? 'an ace' : d[0] === 10 ? 'a ten' : `a ${d[0]}`, t = res.total, bh = res.bustOnHit;
+      const pp = v => (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(0) + 'p';
+      const verb = { stand: 'stand', hit: 'hit', double: 'double', split: 'split', surrender: 'surrender' }[best[0]];
+      const reason = {
+        stand: `The dealer busts ${pct(dB)} of the time with ${upN} showing${t < 21 ? `, and a hit would bust you ${pct(bh)} of the time` : ''}.`,
+        hit: `Standing on ${t} only wins ${pct(o.win)} of the time. ${bh < 0.001 ? 'No card can bust you.' : `The next card busts you ${pct(bh)} of the time, but standing is worse.`}`,
+        double: `You’re in a strong spot against ${upN}, so I’d put more money on it. You get one card.`,
+        split: `Two hands each starting with ${p[0] === 1 ? 'an ace' : LBL(p[0])} do better than one ${t}.`,
+        surrender: `Every other play loses more than half your bet on average, so I’d take half back.`
+      }[best[0]];
+      const vs = second ? ` For every £1 bet that’s ${pp(best[1])}, against ${pp(second[1])} if you ${second[0] === 'surrender' ? 'surrender' : second[0]}.` : '';
+      const chart = agree ? '' : ` The chart says ${NAME[cp.play].toLowerCase()}, but with exactly these cards left I’d ${verb}.`;
+      $('play').textContent = `I’d ${verb}`;
+      $('why').textContent = `${reason}${vs}${chart}${insLine}${best[0] === 'hit' ? ' Tap the card you’re dealt.' : ''}`;
+      $('evs').innerHTML = '';
+      anaHand(res, d[0], evs, best);
       $('busy').textContent = '';
       {
-        const up = d[0], dB = res.dist[5], o = res.standOdds, second = evs[1], L2 = [];
+        const up = d[0], L2 = [];
         L2.push(`A dealer showing ${up === 1 ? 'an ace' : LBL(up)} goes bust ${pct(dB)} of the time with the cards left in this shoe.`);
         if (res.total < 21) L2.push(`Stand on ${res.total} and you win ${pct(o.win)}, push ${pct(o.push)}. Hit, and ${pct(res.bustOnHit)} of the cards left bust you.`);
         if (second) L2.push(`${EVNAME[best[0]]} beats ${EVNAME[second[0]].toLowerCase()} by about ${Math.abs((best[1] - second[1]) * 100).toFixed(1)}p for every £1 you bet.`);
@@ -912,16 +984,81 @@ function render() {
         $('prof').hidden = !S.prof; $('evs').hidden = S.prof;
       }
       for (const b of $('ctl').querySelectorAll('[data-act]')) b.classList.toggle('rec', (b.dataset.act === 'surr' ? 'surrender' : b.dataset.act) === best[0]);
-      const o = res.standOdds;
-      $('standOdds').innerHTML = `<div><b style="color:var(--good)">${pct(o.win)}</b><small>win</small></div><div><b>${pct(o.push)}</b><small>push</small></div><div><b style="color:var(--bad)">${pct(o.lose)}</b><small>lose</small></div>`;
-      $('bustHit').textContent = res.total < 21 ? `Chance the next card busts you: ${pct(res.bustOnHit)}.` : '';
-      const D = res.dist, labels = ['17','18','19','20','21','Bust'], mxd = Math.max(...D.slice(0, 6));
-      $('dealer').innerHTML = labels.map((l, i) => `<div class="row"><span>${l}</span><div class="b"><div class="${i === 5 ? 'x' : ''}" style="width:${D[i] / mxd * 100}%"></div></div><span class="n">${pct(D[i])}</span></div>`).join('');
-      $('peekNote').textContent = R.peek && (d[0] === 1 || d[0] === 10) ? 'The dealer peeked, so these odds assume no dealer blackjack.' : `Dealer shows ${LBL(d[0])}.`;
     }, 30);
   }
   snap();
 }
+
+
+// ---------- analytics ----------
+const esc = x => String(x).replace(/"/g, '&quot;');
+const hbar = (label, v, max, cls, txt, tip) => `<div class="hb" data-tip="${esc(tip)}"><span class="hl">${label}</span><span class="ht"><span class="hf ${cls}" style="width:${Math.max(0, v / max * 100)}%"></span></span><span class="hv">${txt}</span></div>`;
+function anaHand(res, up, evs, best) {
+  const o = res.standOdds, D = res.dist, upN = up === 1 ? 'A' : up, P = x => Math.round(x * 100) + '%';
+  const seg = (k, v, l) => v > 0.004 ? `<span class="sg ${k}" style="width:${v * 100}%" data-tip="${esc(l + ' ' + pct(v))}"></span>` : '';
+  const mxd = Math.max(...D.slice(0, 6));
+  const mxe = Math.max(...evs.map(e => Math.abs(e[1])), 0.01);
+  const pp = v => (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(0) + 'p';
+  $('paneHand').innerHTML = `
+    <div class="tiles"><div><small>Dealer busts</small><b>${P(D[5])}</b></div><div><small>Next card busts you</small><b>${res.total >= 21 ? '—' : P(res.bustOnHit)}</b></div><div><small>Win if you stand</small><b>${P(o.win)}</b></div></div>
+    <h4>If you stand on ${res.total}</h4>
+    <div class="stack">${seg('w', o.win, 'Win')}${seg('p', o.push, 'Push')}${seg('l', o.lose, 'Lose')}</div>
+    <div class="stack-l"><span><i class="k w"></i>Win ${P(o.win)}</span><span><i class="k p"></i>Push ${P(o.push)}</span><span><i class="k l"></i>Lose ${P(o.lose)}</span></div>
+    <h4>Where the dealer (showing ${upN}) finishes</h4>
+    ${['17', '18', '19', '20', '21', 'Bust'].map((l, i) => hbar(l, D[i], mxd, i === 5 ? 'good' : 'gold', P(D[i]), `Dealer ends on ${l === 'Bust' ? 'a bust' : l}: ${pct(D[i])}`)).join('')}
+    <h4>What each play is worth, per £1 bet</h4>
+    <div class="div">${evs.map(([k, v]) => `<div class="dv${k === best[0] ? ' best' : ''}" data-tip="${esc(`${EVNAME[k]}: ${pp(v)} per £1 over the long run`)}"><span class="hl">${EVNAME[k]}</span><span class="dt"><span class="mid"></span><span class="df ${v >= 0 ? 'pos' : 'neg'}" style="${v >= 0 ? 'left:50%' : `right:50%`};width:${Math.abs(v) / mxe * 50}%"></span></span><span class="hv">${pp(v)}</span></div>`).join('')}</div>
+    <p class="ana-note">Worked out exactly for every card left in this shoe${(up === 1 || up === 10) && rules().peek ? ', knowing the dealer checked and has no blackjack' : ''}. Tap any bar for detail.</p>`;
+}
+function anaEdge(R, s, SE, tc, amt, B) {
+  const e = SE.edge, lo = -0.03, hi = 0.03, pos = x => (Math.min(hi, Math.max(lo, x)) - lo) / (hi - lo) * 100;
+  const rk = RANKS.map(r => [r, SE.parts[r]]), mx = Math.max(...rk.map(x => Math.abs(x[1])), 0.0005);
+  const hilo = -Eng.baseEdge(R) + 0.005 * tc;
+  $('paneEdge').innerHTML = `
+    <div class="edge-big"><b class="${e >= 0 ? 'pos' : 'neg'}">${e >= 0 ? '+' : '−'}${Math.abs(e * 100).toFixed(2)}%</b><span>${e >= 0 ? 'in your favour' : 'to the house'} on the next hand</span></div>
+    <div class="gauge" data-tip="${esc(`Your edge ${sgn(e)}. The scale runs from house +3% on the left to you +3% on the right.`)}"><span class="gz"></span><span class="gm" style="left:${pos(e)}%"></span></div>
+    <div class="gauge-l"><span>House +3%</span><span>Even</span><span>You +3%</span></div>
+    <p class="ana-call"><b>${amt === 'Sit out' ? 'I’d sit out' : 'I’d bet ' + amt}</b> ${amt === 'Sit out' ? '— the shoe is against you.' : e > 0 ? `— about half-Kelly on your ${money(B)} bank.` : '— the table minimum until the edge turns.'}</p>
+    <h4>What’s moving your edge</h4>
+    ${rk.map(([r, v]) => `<div class="dv" data-tip="${esc(`${LBL(r)}${r === 10 ? 's, J, Q, K' : 's'}: ${v >= 0 ? 'adds' : 'takes'} ${Math.abs(v * 100).toFixed(2)}% ${v >= 0 ? 'to' : 'from'} your edge`)}"><span class="hl">${r === 10 ? '10-K' : LBL(r)}</span><span class="dt"><span class="mid"></span><span class="df ${v >= 0 ? 'pos' : 'neg'}" style="${v >= 0 ? 'left:50%' : 'right:50%'};width:${Math.abs(v) / mx * 50}%"></span></span><span class="hv">${v >= 0 ? '+' : '−'}${Math.abs(v * 100).toFixed(2)}%</span></div>`).join('')}
+    <p class="ana-note">Peter Griffin’s method: every card gone shifts the odds by a known amount. Low cards gone help you; tens and aces gone hurt. The Hi-Lo count (${tc >= 0 ? '+' : ''}${tc.toFixed(1)}) gives about ${sgn(hilo)}.</p>`;
+}
+function anaSess(R) {
+  const rows = []; let b = S.base ?? R.roll, seen = 0, rc = 0, w = 0, l = 0, pu = 0, best = 0;
+  const total = 52 * R.decks, byHand = {};
+  for (const e of S.log) if (isCard(e)) (byHand[e.h] = byHand[e.h] || []).push(e.r);
+  for (const h of handIds()) {
+    const tcStart = rc / Math.max((total - seen) / 52, 0.25);
+    for (const r of byHand[h] || []) { seen++; rc += HILO(r); }
+    const st = play(h, R); if (st.delta == null) continue;
+    b += st.delta; rows.push({ h, d: st.delta, b, tc: tcStart });
+    if (st.delta > 0) w++; else if (st.delta < 0) l++; else pu++;
+    best = Math.max(best, st.delta);
+  }
+  const start = S.base ?? R.roll, net = b - start;
+  const line = (vals, ref, cls, fmt, name) => {
+    if (vals.length < 1) return '';
+    const W = 320, Hh = 90, all = vals.concat(ref), mn = Math.min(...all), mx = Math.max(...all), span = mx - mn || 1;
+    const x = i => vals.length === 1 ? W / 2 : 8 + i / (vals.length - 1) * (W - 16), y = v => 8 + (1 - (v - mn) / span) * (Hh - 16);
+    const pts = vals.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+    return `<svg viewBox="0 0 ${W} ${Hh}" class="spark-chart" role="img" aria-label="${name}"><line x1="0" x2="${W}" y1="${y(ref)}" y2="${y(ref)}" class="ref"/><polyline points="${pts}" class="${cls}"/>${vals.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="${vals.length > 30 ? 0 : 3}" class="${cls}"><title>Hand ${i + 1}: ${fmt(v)}</title></circle>`).join('')}<circle cx="${x(vals.length - 1)}" cy="${y(vals[vals.length - 1])}" r="4.5" class="${cls} end"/></svg>`;
+  };
+  $('paneSess').innerHTML = rows.length ? `
+    <div class="tiles"><div><small>Hands</small><b>${rows.length}</b></div><div><small>Won · Lost · Push</small><b>${w} · ${l} · ${pu}</b></div><div><small>Net</small><b class="${net >= 0 ? 'pos' : 'neg'}">${net >= 0 ? '+' : '−'}${money(Math.abs(net))}</b></div></div>
+    <h4>Your bank, hand by hand <span class="h4r">${money(b)} now · started ${money(start)}</span></h4>
+    ${line([start].concat(rows.map(r => r.b)), start, 'gold', v => money(v), 'Bank after each hand, from your starting bank')}
+    <h4>True count at the start of each hand <span class="h4r">line = 0</span></h4>
+    ${line(rows.map(r => r.tc), 0, 'green', v => (v >= 0 ? '+' : '') + v.toFixed(1), 'True count by hand')}
+    <p class="ana-note">Win rate ${Math.round(w / rows.length * 100)}% · best hand +${money(best)}. Short runs swing a lot; the edge shows over hundreds of hands.</p>` :
+    '<p class="ana-empty">Play a hand and your bank and count history build up here.</p>';
+}
+document.querySelector('.ana-tabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-tab]'); if (!b) return;
+  for (const x of document.querySelectorAll('.ana-tabs [data-tab]')) x.setAttribute('aria-pressed', String(x === b));
+  $('paneHand').hidden = b.dataset.tab !== 'hand'; $('paneEdge').hidden = b.dataset.tab !== 'edge'; $('paneSess').hidden = b.dataset.tab !== 'sess';
+  $('anaTip').textContent = '';
+});
+$('ana').addEventListener('click', e => { const t = e.target.closest('[data-tip]'); if (t) $('anaTip').textContent = t.dataset.tip; });
 
 function sparkle() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
