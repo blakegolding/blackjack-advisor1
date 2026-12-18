@@ -336,6 +336,34 @@ summary{color:#f1dc9e}
 .leg .use b{color:#fff3d0}
 .brand{margin:0;font:700 24px/1 'Playfair Display',Georgia,serif;color:#fff3d0;letter-spacing:.01em;padding-left:4px}
 .brand span{background:linear-gradient(180deg,#fbe7a8,#e2c06a 55%,#b88a2e);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* keypad: every card, 7 across */
+.keys{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.keys button,.keys button:nth-child(2n),.keys button:first-child,.keys button:last-child{font-size:21px;min-height:50px;padding:0}
+.keys button[data-f="2"],.keys button[data-f="4"],.keys button[data-f="6"],.keys button[data-f="8"],.keys button[data-f="J"],.keys button[data-f="K"]{color:#ff6a80}
+.keys button[data-f="A"],.keys button[data-f="3"],.keys button[data-f="5"],.keys button[data-f="7"],.keys button[data-f="9"],.keys button[data-f="10"],.keys button[data-f="Q"]{color:#f1dc9e}
+.keys button span{top:0}
+.keys .undo{font:600 14px Inter,sans-serif!important;color:var(--gold)!important;background:rgba(255,255,255,.05)!important}
+.keys button:disabled{opacity:.28}
+.dest{grid-template-columns:auto 1fr 1fr}
+/* tap a seat to send the next card there */
+.seat[role=button]{cursor:pointer;border-radius:14px;padding:4px 6px;margin:-4px -6px;transition:box-shadow .2s,background .2s}
+.seat.target{background:rgba(226,192,106,.07);box-shadow:0 0 0 1px rgba(226,192,106,.55),0 0 18px rgba(226,192,106,.18)}
+.seat.target .lab{color:#f1dc9e}
+/* the advice box only takes the room it needs */
+.adv{flex:0 0 auto}
+/* the shoe: cards left vs gone */
+.shoe{border:1px solid var(--line2);border-radius:16px;padding:8px 10px 6px;background:linear-gradient(180deg,#14110c,#0a0907)}
+.shoe-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:rgba(236,211,149,.7)}
+.shoe-h b{font:700 15px 'Playfair Display',Georgia,serif;color:#f1dc9e}
+.shoe-bars{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:2px;margin-top:4px}
+.shoe-bars button{display:grid;grid-template-rows:14px 46px 16px;justify-items:center;align-items:end;background:none;border:0;padding:0;color:inherit;min-height:0}
+.shoe-bars em{font:700 11px Inter,sans-serif;font-style:normal;color:#ff8597;align-self:end}
+.shoe-bars .tr{width:14px;height:46px;border-radius:4px;background:rgba(255,106,128,.16);display:flex;align-items:flex-end;overflow:hidden}
+.shoe-bars .fl{width:100%;background:linear-gradient(180deg,#fbe7a8,#e2c06a 55%,#b88a2e);border-radius:4px 4px 0 0}
+.shoe-bars b{font:700 12px Inter,sans-serif;color:#f1dc9e}
+.shoe-bars b.rd{color:#ff8597}
+.shoe-tip{font-size:12px;color:rgba(236,211,149,.6);min-height:16px;margin-top:2px}
 </style>
 </head>
 <body>
@@ -349,8 +377,8 @@ summary{color:#f1dc9e}
   </div>
   <div class="help" id="help">Tap a box above to see what it means.</div>
   <div class="hands">
-    <div class="seat"><div class="lab">Dealer <b id="dTot"></b></div><div class="cards" id="dCards"></div></div>
-    <div class="seat"><div class="lab">You <b id="pTot"></b></div><div class="cards" id="pCards"></div></div>
+    <div class="seat" id="seatD" role="button" tabindex="0" aria-label="Send the next card to the dealer"><div class="lab">Dealer <b id="dTot"></b></div><div class="cards" id="dCards"></div></div>
+    <div class="seat" id="seatP" role="button" tabindex="0" aria-label="Send the next card to you"><div class="lab">You <b id="pTot"></b></div><div class="cards" id="pCards"></div></div>
   </div>
   <div class="others-row" id="othersRow"></div>
   <div class="adv" id="adv" aria-live="polite">
@@ -361,11 +389,15 @@ summary{color:#f1dc9e}
     <div class="evs" id="evs"></div>
     <div id="busy"></div>
   </div>
+  <div class="shoe" id="shoeBox">
+    <div class="shoe-h"><b>The shoe</b><span id="shoeSum"></span></div>
+    <div class="shoe-bars" id="shoeBars" role="img"></div>
+    <div class="shoe-tip" id="shoeTip">Gold = still in the shoe · red number = gone · tap a bar</div>
+  </div>
   <div class="pad">
     <div class="dest" role="group" aria-label="Where the next card goes">
-      <span class="dl">Next card</span>
+      <span class="dl">Card goes to</span>
       <button id="gD" type="button">Dealer</button><button id="gP" type="button">You</button>
-      <button id="undo" type="button" aria-label="Undo the last tap">Undo</button>
     </div>
     <div class="keys" id="keys"></div>
     <div class="ctl" id="ctl"></div>
@@ -616,6 +648,20 @@ const Eng = (() => {
 {
 const $ = id => document.getElementById(id);
 const RANKS = [1,2,3,4,5,6,7,8,9,10];
+const FACES = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const VAL = f => f === 'A' ? 1 : /^(10|J|Q|K)$/.test(f) ? 10 : +f;
+const FNAME = { A: 'aces', J: 'jacks', Q: 'queens', K: 'kings' };
+const fname = f => FNAME[f] || f + 's';
+// cards left of each face (A..K); old entries without a face come off whichever ten-card has most left
+function faces(R) {
+  const left = Object.fromEntries(FACES.map(f => [f, 4 * R.decks]));
+  for (const e of S.log) if (isCard(e)) {
+    let f = e.f || (e.r === 10 ? null : (e.r === 1 ? 'A' : String(e.r)));
+    if (!f) f = ['10','J','Q','K'].reduce((a, b) => left[b] > left[a] ? b : a);
+    left[f] = Math.max(0, left[f] - 1);
+  }
+  return left;
+}
 const LBL = r => r === 1 ? 'A' : r === 10 ? '10' : String(r);
 const SUITS = ['♠','♥','♦','♣'];
 const HILO = r => r >= 2 && r <= 6 ? 1 : r === 1 || r === 10 ? -1 : 0;
@@ -624,7 +670,7 @@ const EVNAME = {stand:'Stand',hit:'Hit',double:'Double',split:'Split',surrender:
 const pct = x => (x * 100).toFixed(1) + '%';
 const sgn = x => (x >= 0 ? '+' : '−') + Math.abs(x * 100).toFixed(1) + '%';
 
-let S = { log: [], hand: 0, others: false, base: null, bets: {}, bet: null, help: '', party: -1, prof: false };
+let S = { log: [], hand: 0, others: false, base: null, bets: {}, bet: null, help: '', party: -1, prof: false, to: null };
 
 function rules() {
   return { decks: +$('decks').value, payout: +$('payout').value, h17: $('h17').checked, das: $('das').checked,
@@ -686,7 +732,7 @@ function play(h, R) {
     else if (e.a === 'split') { st.split = true; st.p = [[st.p[0][0]], [st.p[0][1]]]; st.pI = [[st.pI[0][0]], [st.pI[0][1]]]; st.fin = [false, false]; st.ph = 0; }
     else if (e.a === 'surr') { st.surr = true; st.phase = 'dealer'; checkDealer(); }
     else if (e.t === 'o') { st.o.push(e.r); st.oI.push(i); }
-    else if (e.t === 'd') { st.d.push(e.r); st.dI.push(i); if (st.phase === 'up') st.phase = 'you'; else if (st.phase === 'dealer') checkDealer(); }
+    else if (e.t === 'd') { st.d.push(e.r); st.dI.push(i); if (st.phase === 'up') { st.phase = 'you'; if (st.p[0].length >= 2) afterPlayerCard(); } else if (st.phase === 'dealer') checkDealer(); }
     else { const k = Math.min(e.s || 0, st.p.length - 1); st.p[k].push(e.r); st.pI[k].push(i); if (st.phase === 'you') afterPlayerCard(); }
   });
   return st;
@@ -695,6 +741,9 @@ const handIds = () => [...new Set(S.log.map(e => e.h))];
 function bank(R) { if (S.base == null) S.base = R.roll; let b = S.base; for (const h of handIds()) { const st = play(h, R); if (st.delta != null) b += st.delta; } return b; }
 
 function dest(st) {
+  if (st.phase === 'done') return null;
+  if (S.to === 'd') return { t: 'd' };
+  if (S.to === 'p' && st.phase !== 'dealer') return { t: 'p', s: st.ph };
   if (st.phase === 'up') return { t: 'd' };
   if (st.phase === 'you') return { t: 'p', s: st.ph };
   if (st.phase === 'dealer') return { t: 'd' };
@@ -706,7 +755,7 @@ function legal(st, R) {
 }
 
 // keypad
-$('keys').innerHTML = RANKS.map(r => `<button type="button" data-r="${r}" aria-label="${r===1?'Ace':r===10?'Ten, jack, queen or king':r}"><span>${r === 10 ? '10' : LBL(r)}</span><small></small></button>`).join('');
+$('keys').innerHTML = FACES.map(f => `<button type="button" data-f="${f}" aria-label="${{A:'Ace',J:'Jack',Q:'Queen',K:'King'}[f] || f}"><span>${f}</span></button>`).join('') + '<button type="button" id="undo" class="undo" aria-label="Undo the last card or action">Undo</button>';
 
 // The shoe tracks blackjack values; suit and court rank are illustrative.
 const ART_RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
@@ -714,25 +763,25 @@ const cardArt = (column, row) => '<span class="pc-art" aria-hidden="true" style=
 const deckAtlas = new Image();
 deckAtlas.onload = () => document.documentElement.classList.add('obsidian-ready');
 deckAtlas.src = 'obsidian-deck.webp';
-function cardFace(r, seed) {
+function cardFace(r, seed, f) {
   const h = Math.imul(seed + 1, 2654435761) >>> 0, su = SUITS[h % 4], red = su === '♥' || su === '♦';
-  const lab = r === 1 ? 'A' : r === 10 ? ['10', 'J', 'Q', 'K'][(h >>> 3) % 4] : String(r), face = /[JQK]/.test(lab);
+  const lab = f || (r === 1 ? 'A' : r === 10 ? ['10', 'J', 'Q', 'K'][(h >>> 3) % 4] : String(r)), face = /[JQK]/.test(lab);
   const name = { A: 'Ace', J: 'Jack', Q: 'Queen', K: 'King' }[lab] || lab;
   return `<div class="pc${red ? ' red' : ''}${face ? ' face' : ''}${r === 1 ? ' ace' : ''}" data-obsidian role="img" aria-label="${name} of ${{ '♠': 'spades', '♥': 'hearts', '♦': 'diamonds', '♣': 'clubs' }[su]}"><div class="ix"><b>${lab}</b><i>${su}</i></div><div class="pip">${face ? `${lab}<span>${su}</span>` : su}</div><div class="ix br"><b>${lab}</b><i>${su}</i></div>${cardArt(ART_RANKS.indexOf(lab), SUITS.indexOf(su))}</div>`;
 }
 window.cardFace = cardFace;
 window.cardBack = () => '<div class="pc back" data-obsidian role="img" aria-label="Face-down card">' + cardArt(2,4) + '</div>';
 
-function add(r) {
-  const R = rules(), s = shoe(R), nm = r === 1 ? 'aces' : r === 10 ? 'tens and picture cards' : r + 's';
-  if (s[r] <= 0) { flash(`All the ${nm} in a ${R.decks}-deck shoe are already out. Check what you entered, or tap Shuffle.`); return; }
+function add(f) {
+  const R = rules(), r = VAL(f), F = faces(R), nm = fname(f);
+  if (F[f] <= 0) { flash(`All the ${nm} in a ${R.decks}-deck shoe are already out. Check what you entered, or tap Shuffle.`); return; }
   const st = play(S.hand, R), to = dest(st);
   if (!to) { flash('This hand is finished. Tap Next hand to deal again.'); return; }
   if (!(S.hand in S.bets)) S.bets[S.hand] = S.bet ?? R.tmin;
-  S.log.push({ r, h: S.hand, ...to });
+  S.log.push({ r, f, h: S.hand, ...to });
+  if (play(S.hand, R).phase !== st.phase) S.to = null;
   render();
-  const where = to.t === 'd' ? 'Dealer' : 'Your hand';
-  flash(`${where}: ${r === 1 ? 'A' : r}. ${s[r] - 1} ${nm} left in the shoe.`);
+  flash(`${to.t === 'd' ? 'Dealer' : 'You'}: ${f}. ${F[f] - 1} ${nm} left.`);
 }
 function act(a) { const R = rules(); if (!(S.hand in S.bets)) S.bets[S.hand] = S.bet ?? R.tmin; S.log.push({ a, h: S.hand }); render(); }
 let flashT = 0;
@@ -773,9 +822,9 @@ function render() {
   // table
   const d = st.d, p = st.p[st.ph] || [];
   const showBack = d.length === 1 && st.phase !== 'done';
-  $('dCards').innerHTML = d.length ? st.dI.map((i, k) => cardFace(d[k], i)).join('') + (showBack ? cardBack() : '') : '<div class="pc ghost"></div>';
+  $('dCards').innerHTML = d.length ? st.dI.map((i, k) => cardFace(d[k], i, S.log[i]?.f)).join('') + (showBack ? cardBack() : '') : '<div class="pc ghost"></div>';
   $('dCards').classList.toggle('many', d.length > 3);
-  const handHTML = k => st.p[k].map((r, j) => cardFace(r, st.pI[k][j])).join('') + (st.p[k].length < (st.split ? 1 : 2) ? '<div class="pc ghost"></div>'.repeat((st.split ? 1 : 2) - st.p[k].length) : '');
+  const handHTML = k => st.p[k].map((r, j) => cardFace(r, st.pI[k][j], S.log[st.pI[k][j]]?.f)).join('') + (st.p[k].length < (st.split ? 1 : 2) ? '<div class="pc ghost"></div>'.repeat((st.split ? 1 : 2) - st.p[k].length) : '');
   $('pCards').innerHTML = st.split ? st.p.map((c, k) => `<div class="hand${k === st.ph && st.phase === 'you' ? ' cur' : ''}">${handHTML(k)}</div>`).join('') : handHTML(0);
   $('pCards').classList.toggle('many', !st.split && st.p[0].length > 3);
   $('pCards').classList.toggle('split', st.split);
@@ -783,12 +832,18 @@ function render() {
   $('dTot').textContent = !d.length ? '' : d.length === 1 ? 'shows ' + LBL(d[0]) : lab(d);
   $('pTot').textContent = st.surr ? 'surrendered' : st.p.filter(c => c.length).map(lab).join(' · ');
   $('othersRow').innerHTML = `<svg class="print" viewBox="0 0 360 30" aria-hidden="true"><path id="arcA" d="M20,4 Q180,40 340,4" fill="none"/><text><textPath href="#arcA" startOffset="50%" text-anchor="middle">BLACKJACK PAYS ${R.payout === 1.5 ? '3 TO 2' : '6 TO 5'}</textPath></text></svg>`;
-  for (const k of $('keys').children) { const r = +k.dataset.r; k.querySelector('small').textContent = s[r]; k.disabled = s[r] <= 0 || st.phase === 'done'; }
+  const F = faces(R), full = 4 * R.decks;
+  for (const k of $('keys').querySelectorAll('[data-f]')) k.disabled = F[k.dataset.f] <= 0 || st.phase === 'done';
+  const gone = FACES.reduce((a, f) => a + full - F[f], 0);
+  $('shoeSum').textContent = `${gone} gone · ${13 * full - gone} left · ${(left / 52).toFixed(1)} decks`;
+  $('shoeBars').setAttribute('aria-label', FACES.map(f => `${f}: ${F[f]} left, ${full - F[f]} gone`).join('; '));
+  $('shoeBars').innerHTML = FACES.map(f => { const g = full - F[f], tip = `${f}: ${F[f]} of ${full} still in the shoe, ${g} gone.`; return `<button type="button" data-f="${f}" data-tip="${tip}" title="${tip}"><em>${g ? g : ''}</em><span class="tr"><span class="fl" style="height:${F[f] / full * 100}%"></span></span><b>${f}</b></button>`; }).join('');
 
   // where the next card goes
   const to = dest(st)?.t;
   $('gD').setAttribute('aria-pressed', String(to === 'd'));
   $('gP').setAttribute('aria-pressed', String(to === 'p'));
+  $('seatD').classList.toggle('target', to === 'd'); $('seatP').classList.toggle('target', to === 'p');
   $('undo').disabled = !S.log.length;
 
   // controls under the keypad
@@ -882,13 +937,17 @@ function snap() {
 function money(x) { const v = Math.abs(Math.round(x * 100) / 100), f = v % 1 ? 2 : 0; return (x < 0 ? '−£' : '£') + v.toLocaleString('en-GB', { minimumFractionDigits: f, maximumFractionDigits: f }); }
 
 // events
-$('keys').addEventListener('click', e => { const b = e.target.closest('button'); if (b) add(+b.dataset.r); });
+const pick = t => { const st = play(S.hand, rules()); if (st.phase === 'done') return flash('This hand is finished. Tap Next hand to deal again.'); if (t === 'p' && st.phase === 'dealer') return flash('You’ve finished your hand. Cards now go to the dealer.'); S.to = t; render(); flash(t === 'd' ? 'Next card goes to the dealer.' : 'Next card goes to you.'); };
+$('gD').addEventListener('click', () => pick('d')); $('gP').addEventListener('click', () => pick('p'));
+for (const [id, t] of [['seatD', 'd'], ['seatP', 'p']]) { $(id).addEventListener('click', () => pick(t)); $(id).addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(t); } }); }
+$('shoeBars').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) $('shoeTip').textContent = b.dataset.tip; });
+$('keys').addEventListener('click', e => { const b = e.target.closest('button[data-f]'); if (b) add(b.dataset.f); });
 $('whyBtn').addEventListener('click', () => { S.prof = !S.prof; $('prof').hidden = !S.prof; $('evs').hidden = S.prof; $('whyBtn').textContent = S.prof ? 'Odds' : 'Why?'; });
-$('undo').addEventListener('click', () => { const e = S.log.pop(); if (!e) return; if (e.a === 'next') { S.hand = e.h; S.bet = S.bets[S.hand] ?? null; } S.party = S.hand; render(); flash('Undone.'); });
+$('undo').addEventListener('click', () => { S.to = null; const e = S.log.pop(); if (!e) return; if (e.a === 'next') { S.hand = e.h; S.bet = S.bets[S.hand] ?? null; } S.party = S.hand; render(); flash('Undone.'); });
 $('ctl').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'bMinus' || b.id === 'bPlus') { S.bet = Math.max(5, (S.bets[S.hand] ?? S.bet) + (b.id === 'bPlus' ? 5 : -5)); if (S.hand in S.bets) S.bets[S.hand] = S.bet; render(); return; }
-  if (b.id === 'cNext') { S.log.push({ a: 'next', h: S.hand }); S.hand++; S.bet = null; S.others = false; render(); flash('New hand. Set your bet, then tap the dealer’s card.'); return; }
+  if (b.id === 'cNext') { S.log.push({ a: 'next', h: S.hand }); S.hand++; S.bet = null; S.others = false; S.to = null; render(); flash('New hand. Set your bet, then tap the dealer’s card.'); return; }
   if (b.dataset.act) act(b.dataset.act);
 });
 document.querySelector('.abar').addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (!b) return; S.help = S.help === b.dataset.h ? '' : b.dataset.h; if (!S.help) $('help').textContent = ''; render(); });
@@ -898,8 +957,8 @@ $('rules').addEventListener('input', () => { try { localStorage.setItem('bj-rule
 $('rules').addEventListener('submit', e => e.preventDefault());
 addEventListener('keydown', e => {
   if ($('advView').hidden || e.target.closest('input,select,textarea')) return;
-  const k = e.key.toLowerCase(), map = { a: 1, 1: 1, 0: 10, t: 10, j: 10, q: 10, k: 10 };
-  if (map[k] || /^[2-9]$/.test(k)) { add(map[k] || +k); e.preventDefault(); }
+  const k = e.key.toLowerCase(), map = { a: 'A', 1: 'A', 0: '10', t: '10', j: 'J', q: 'Q', k: 'K' };
+  if (map[k] || /^[2-9]$/.test(k)) { add(map[k] || k); e.preventDefault(); }
   else if (k === 'backspace') { $('undo').click(); e.preventDefault(); }
 });
 
